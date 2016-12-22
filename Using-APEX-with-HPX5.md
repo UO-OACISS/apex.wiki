@@ -17,8 +17,7 @@ Again, change the installation prefix if desired, and you can specify your own v
 ```
 wget http://hpx.crest.iu.edu/release/hpx-4.0.0.tar.gz
 tar -xzf hpx-4.0.0.tar.gz
-cd hpx-4.0.0
-cd scripts
+cd hpx-4.0.0/hpx/scripts
 ./setup-autotools.sh ../autotools-install
 cd ..
 export PATH=`pwd`/autotools-install/bin:$PATH
