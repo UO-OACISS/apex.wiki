@@ -32,5 +32,16 @@ export PKG_CONFIG_PATH=/path/to/xpress-apex/install/lib/pkgconfig:$MPI/lib/pkgco
 ./configure --enable-testsuite --prefix=`pwd`/hpx-install --with-apex=yes --enable-instrumentation --enable-shared --enable-mpi --with-libffi=contrib --with-jemalloc=contrib
 make -j8
 make install
+export PKG_CONFIG_PATH=`pwd`/hpx-install/lib/pkgconfig:$PKG_CONFIG_PATH
 ```
-## Step 3. Download, configure and build HPX application examples
+## Step 3. Download, configure and build HPX application example: LibPXGL
+```
+git clone https://gitlab.crest.iu.edu/hpx-apps/LibPXGL.git
+cd LibPXGL
+./bootstrap
+./configure --with-hpx="hpx,apex,hwloc"
+make
+```
+## Step 4. Run the HPX LibPXGL example
+```
+(coming soon)
