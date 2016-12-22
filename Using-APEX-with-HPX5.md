@@ -47,3 +47,5 @@ mpirun -np 2 ./examples/sssp -q 60 \
     ./examples/input/Random4-n.10.0.gr \
     ./examples/input/Random4-n.10.0.ss
 ```
+## Step 5. Run the example with APEX policies enabled
+(coming soon)
