@@ -47,5 +47,9 @@ mpirun -np 2 ./examples/sssp -q 60 \
     ./examples/input/Random4-n.10.0.gr \
     ./examples/input/Random4-n.10.0.ss
 ```
+To run with a moderate size problem, generate a graph:
+```
+mpirun -np 2 ./examples/sssp -g 10.0 --hpx-threads=$i
+```
 ## Step 5. Run the example with APEX policies enabled
 (coming soon)
