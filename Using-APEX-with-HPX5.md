@@ -40,7 +40,7 @@ cd hpx-apps/LibPXGL
 make
 ```
 ## Step 4. Run the HPX LibPXGL example
-The executable should exist as hpx-4.0.0/hpx-apps/LibPXGL/examples/sssp.  Replace "$i" with the number of cores per node.  If the "10" example isn't available, use the "9" example.
+The executable should exist as hpx-4.0.0/hpx-apps/LibPXGL/examples/sssp.  Replace "$i" with the number of cores per node.  If the "10" example isn't available, use the "9" example, although it is rather small.
 ```
 mpirun -np 2 ./examples/sssp -q 60 \
     --hpx-threads=$i \
