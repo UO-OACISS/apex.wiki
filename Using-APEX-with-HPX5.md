@@ -49,7 +49,7 @@ mpirun -np 2 ./examples/sssp -q 60 \
 ```
 To run with a moderate size problem, generate a graph:
 ```
-mpirun -np 2 ./examples/sssp -g 10.0 --hpx-threads=$i --hpx-thread-affinity=core
+mpirun -np 2 ./examples/sssp -g 8.0 --hpx-threads=$i --hpx-thread-affinity=core
 ```
 ## Step 5. Run the example with APEX policies enabled
 (coming soon)
