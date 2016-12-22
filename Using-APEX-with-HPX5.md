@@ -43,13 +43,13 @@ make
 The executable should exist as hpx-4.0.0/hpx-apps/LibPXGL/examples/sssp.  Replace "$i" with the number of cores per node.  If the "10" example isn't available, use the "9" example, although it is rather small.
 ```
 mpirun -np 2 ./examples/sssp -q 60 \
-    --hpx-threads=$i \
+    --hpx-threads=$i --hpx-thread-affinity=core \
     ./examples/input/Random4-n.10.0.gr \
     ./examples/input/Random4-n.10.0.ss
 ```
 To run with a moderate size problem, generate a graph:
 ```
-mpirun -np 2 ./examples/sssp -g 10.0 --hpx-threads=$i
+mpirun -np 2 ./examples/sssp -g 10.0 --hpx-threads=$i --hpx-thread-affinity=core
 ```
 ## Step 5. Run the example with APEX policies enabled
 (coming soon)
