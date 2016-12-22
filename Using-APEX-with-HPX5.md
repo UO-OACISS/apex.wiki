@@ -28,15 +28,22 @@ cd hpx
 ./configure --enable-testsuite --prefix=`pwd`/../hpx-install --with-apex=yes --enable-instrumentation --enable-shared --enable-mpi --with-libffi=contrib --with-jemalloc=contrib
 make -j8
 make install
+cd ..
 export PKG_CONFIG_PATH=`pwd`/hpx-install/lib/pkgconfig:$PKG_CONFIG_PATH
+export LD_LIBRARY_PATH=`pwd`/hpx-install/lib:$LD_LIBRARY_PATH
 ```
 ## Step 3. Configure and build HPX application example: LibPXGL
 ```
-cd ../hpx-apps
+cd hpx-apps/LibPXGL
 ./bootstrap
 ./configure --with-hpx="hpx,apex,hwloc"
 make
 ```
 ## Step 4. Run the HPX LibPXGL example
+The executable should exist as hpx-4.0.0/hpx-apps/LibPXGL/examples/sssp.  Replace "$i" with the number of cores per node.  If the "10" example isn't available, use the "9" example.
 ```
-(coming soon)
+mpirun -np 2 ./examples/sssp -q 60 \
+    --hpx-threads=$i \
+    ./examples/input/Random4-n.10.0.gr \
+    ./examples/input/Random4-n.10.0.ss
+```
