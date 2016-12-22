@@ -7,3 +7,5 @@ On this page, there will be several links to get you up and running with differe
 * OpenMP
 * OCR
 * Others
+
+[The full APEX documentation is available on the Github web site.](http://khuck.github.io/xpress-apex/)
