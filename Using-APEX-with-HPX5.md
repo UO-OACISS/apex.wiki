@@ -1,11 +1,7 @@
-# Build APEX
-
 _NB: the following instructions assume the bash shell._
 
-First, you need to build APEX. A "vanilla" configuration that would work with HPX and provide support for APEX policies would use the following steps:
-
 ## Step 1. Download, configure and build APEX (using the latest code in Github).
-Obviously, change the installation prefix if desired, and you can use your own builds of Active Harmony and Binutils.  See the [full documentation](http://khuck.github.io/xpress-apex/) for details.
+Obviously, change the installation prefix if desired, and you can use your own builds of Active Harmony and Binutils.  See the [full documentation](http://khuck.github.io/xpress-apex/) for details.  A "vanilla" configuration that would work with HPX-5 and provide support for APEX policies would use the following steps:
 ```
 git clone https://github.com/khuck/xpress-apex
 cd xpress-apex
