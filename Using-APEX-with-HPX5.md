@@ -4,7 +4,8 @@ _NB: the following instructions assume the bash shell._
 
 First, you need to build APEX. A "vanilla" configuration that would work with HPX and provide support for APEX policies would use the following steps:
 
-Step 1. Download, configure and build APEX (using the latest code in Github).  Obviously, change the installation prefix if desired, and you can use your own builds of Active Harmony and Binutils.  See the [full documentation](http://khuck.github.io/xpress-apex/) for details.
+## Step 1. Download, configure and build APEX (using the latest code in Github).
+Obviously, change the installation prefix if desired, and you can use your own builds of Active Harmony and Binutils.  See the [full documentation](http://khuck.github.io/xpress-apex/) for details.
 ```
 git clone https://github.com/khuck/xpress-apex
 cd xpress-apex
@@ -15,7 +16,8 @@ make -j8
 make doc
 make install
 ```
-Step 2. Download, configure and build HPX-5 (using the latest release, or their Gitlab code if desired).  Again, change the installation prefix if desired, and you can specify your own versions of HPX dependencies - see the [HPX documentation](https://hpx.crest.iu.edu/documentation) for details.
+## Step 2. Download, configure and build HPX-5 (using the latest release, or their Gitlab code if desired).
+Again, change the installation prefix if desired, and you can specify your own versions of HPX dependencies - see the [HPX documentation](https://hpx.crest.iu.edu/documentation) for details.
 ```
 wget http://hpx.crest.iu.edu/release/hpx-4.0.0.tar.gz
 tar -xzf hpx-4.0.0.tar.gz
@@ -31,4 +33,4 @@ export PKG_CONFIG_PATH=/path/to/xpress-apex/install/lib/pkgconfig:$MPI/lib/pkgco
 make -j8
 make install
 ```
-Step 3. Download, configure and build HPX application examples
+## Step 3. Download, configure and build HPX application examples
