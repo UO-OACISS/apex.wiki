@@ -1,0 +1,2 @@
+Eventually, there will be simplified instructions for building APEX with HPX (Ste||ar/LSU). For now, here is a link to build instructions for [building HPX and the Octotiger application on NERSC Cori Phase II (KNL)](https://github.com/STEllAR-GROUP/octotiger/wiki/Build-Instructions#build-instructions-for-hpx-with-apex-and-octotiger-on-corinersc-for-the-knls).
+ 
