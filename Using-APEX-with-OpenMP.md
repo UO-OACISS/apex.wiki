@@ -6,3 +6,35 @@ APEX also uses Active Harmony and Binutils support in this example. Like OMPT, t
 
 This example also uses the [gperftools](http://gperftools.googlecode.com) library provided by Google. This provides the tcmalloc library, a drop-in replacement for system malloc that is much faster in multithreaded applications. Similar libraries are [Intel TBB](https://www.threadingbuildingblocks.org/tutorial-intel-tbb-scalable-memory-allocator) or [jemalloc](https://github.com/jemalloc/jemalloc).  APEX currently supports tcmalloc and jemalloc, TBB is planned for the future.
 
+# Step 1: Download APEX (to get latest code)
+```
+git clone https://github.com/khuck/xpress-apex
+cd xpress-apex
+```
+
+# Step 2: Configure APEX
+```
+mkdir build
+cd build
+cmake \
+-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+-DBUILD_TESTS=TRUE \
+-DBUILD_EXAMPLES=TRUE \
+-DBUILD_ACTIVEHARMONY=TRUE \
+-DBUILD_BFD=TRUE \
+-DBUILD_OMPT=TRUE \
+-DGPERFTOOLS_ROOT=/usr/local/gperftools/2.5 \
+-DUSE_PLUGINS=TRUE \
+-DCMAKE_INSTALL_PREFIX=../install ..
+```
+If you don't have gperftools, omit the "GPERFTOOLS_ROOT" argument to cmake.
+
+# Step 3: Build APEX
+```
+make -j16
+make install
+```
+As mentioned in the introductory paragraph, this will download, configure, build and install each of Active Harmony, OpenMP runtime with OMPT support and Binutils.  Then the APEX code will be built and installed.
+
+# Step 4: Run the example
+
