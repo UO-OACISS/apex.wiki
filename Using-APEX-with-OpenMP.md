@@ -39,9 +39,11 @@ As mentioned in the introductory paragraph, this will download, configure, build
 
 # Step 4: Run the example
 APEX includes a slightly modified version of the [LULESH](https://codesign.llnl.gov/lulesh.php) benchmark kernel. The modifications to the code include changes to the OpenMP pragmas, and a modified memory allocation to prevent crashes when the number of active threads changes. The OpenMP modifications include:
+
 * splitting "#pragma omp parallel for" into two statements, "#pragma omp parallel" and "#pragma omp for"
 * removing the "nowait" argument from OpenMP pragmas
 * adding "schedule(runtime)" to all OpenMP parallel loops
+
 These changes are necessary so that APEX can dynamically adapt the number of active threads, schedule and chunk size for each parallel region independently.  For more details, see the [IEEE Cluster publication for ARCS, which includes APEX](http://ieeexplore.ieee.org/document/7776543/).
 
 Copy the tuning space JSON file from the example source code, and edit it to not use more threads than you have cores:
@@ -51,7 +53,7 @@ vim ./space.json
 ```
 
 ```
-export OMP_NUM_THREADS=32
+export OMP_NUM_THREADS=32  # or max cores
 export APEX_PLUGINS_PATH=`pwd`/lib
 export APEX_PLUGINS=libapex_openmp_policy
 export APEX_OPENMP_SPACE=./space.json
