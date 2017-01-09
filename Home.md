@@ -5,6 +5,7 @@ On this page, there will be several links to get you up and running with differe
 * [HPX-5](https://github.com/khuck/xpress-apex/wiki/Using-APEX-with-HPX5) (aka HPX+, from Indiana University)
 * [HPX](https://github.com/khuck/xpress-apex/wiki/Using-APEX-with-HPX) (from Louisiana State University)
 * [OpenMP](https://github.com/khuck/xpress-apex/wiki/Using-APEX-with-OpenMP)
+* MPI
 * OCR
 * Others
 
