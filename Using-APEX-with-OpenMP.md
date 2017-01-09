@@ -173,4 +173,68 @@ and the output from the results file should look something like this:
 "OpenMP_PARALLEL_REGION: UNRESOLVED ADDR 0x4059e0"$8$"guided"$64$"CONVERGED"
 ```
 To see comments from the policy as it is executing, also set the environment variable ```APEX_OPENMP_VERBOSE=1```.
-After execution, the policy will dump the converged values, which can be used in subsequent runs, rather than tuning again.  To do that, you use the option: ```export APEX_OPENMP_HISTORY=`pwd`/results-2017-01-09-15-04-29.csv```.
+After execution, the policy will dump the converged values, which can be used in subsequent runs, rather than tuning again.  To do that, you use the option: ```export APEX_OPENMP_HISTORY=`pwd`/results-2017-01-09-15-04-29.csv```.  Running with the converged values gives output like this (note the shorter execution time, due to elimination of tuning/search overhead):
+
+```
+apex_plugin_init
+apex_openmp_policy init
+Using default tuning strategy (NELDER_MEAD)
+Using tuning history file: /home/users/khuck/src/xpress-apex/install/results-2017-01-09-15-07-24.csv
+Running problem size 64^3 per domain until completion
+Num processors: 1
+Registering OMPT events...done.
+Num threads: 32
+Total number of elements: 262144
+
+To run other sizes, use -s <integer>.
+To run a fixed number of iterations, use -i <integer>.
+To run a more or less balanced region set, use -b <integer>.
+To change the relative costs of regions, use -c <integer>.
+To print out progress, use -p
+To write an output file for VisIt, use -v
+See help (-h) for more options
+
+cycle = 1, time = 5.831050e-07, dt=5.831050e-07
+cycle = 2, time = 1.282831e-06, dt=6.997260e-07
+cycle = 3, time = 1.522670e-06, dt=2.398394e-07
+cycle = 4, time = 1.722955e-06, dt=2.002845e-07
+cycle = 5, time = 1.901501e-06, dt=1.785459e-07
+cycle = 6, time = 2.067289e-06, dt=1.657880e-07
+cycle = 7, time = 2.224910e-06, dt=1.576217e-07
+cycle = 8, time = 2.377156e-06, dt=1.522454e-07
+cycle = 9, time = 2.525914e-06, dt=1.487584e-07
+cycle = 10, time = 2.672575e-06, dt=1.466606e-07
+cycle = 11, time = 2.848568e-06, dt=1.759927e-07
+cycle = 12, time = 3.047272e-06, dt=1.987049e-07
+cycle = 13, time = 3.235112e-06, dt=1.878400e-07
+cycle = 14, time = 3.412132e-06, dt=1.770197e-07
+cycle = 15, time = 3.578321e-06, dt=1.661889e-07
+cycle = 16, time = 3.736980e-06, dt=1.586588e-07
+cycle = 17, time = 3.890910e-06, dt=1.539304e-07
+cycle = 18, time = 4.042518e-06, dt=1.516081e-07
+cycle = 19, time = 4.194103e-06, dt=1.515843e-07
+cycle = 20, time = 4.345687e-06, dt=1.515843e-07
+cycle = 21, time = 4.497271e-06, dt=1.515843e-07
+cycle = 22, time = 4.648855e-06, dt=1.515843e-07
+cycle = 23, time = 4.800440e-06, dt=1.515843e-07
+cycle = 24, time = 4.968220e-06, dt=1.677805e-07
+cycle = 25, time = 5.136001e-06, dt=1.677805e-07
+Run completed:  
+   Problem size        =  64 
+   MPI tasks           =  1 
+   Iteration count     =  25 
+   Final Origin Energy = 3.610655e+07 
+   Testing Plane 0 of Energy Array on rank 0:
+        MaxAbsDiff   = 2.793968e-09
+        TotalAbsDiff = 3.034312e-09
+        MaxRelDiff   = 2.106546e-14
+
+
+Elapsed time         =       3.86 (s)
+Grind time (us/z/c)  = 0.58937607 (per dom)  (0.58937607 overall)
+FOM                  =  1696.7095 (z/s)
+
+apex_plugin_finalize
+apex_openmp_policy finalize
+
+```
