@@ -177,7 +177,7 @@ and the output from the results file should look something like this:
 "OpenMP_PARALLEL_REGION: UNRESOLVED ADDR 0x4059e0"$8$"guided"$64$"CONVERGED"
 ```
 To see comments from the policy as it is executing, also set the environment variable ```APEX_OPENMP_VERBOSE=1```.
-After execution, the policy will dump the converged values, which can be used in subsequent runs, rather than tuning again.  To do that, you use the option: ```export APEX_OPENMP_HISTORY=`pwd`/results-2017-01-09-15-04-29.csv```.  Running with the converged values gives output like this (note the shorter execution time, due to elimination of tuning/search overhead):
+After execution, the policy will dump the converged values, which can be used in subsequent runs, rather than tuning again.  To do that, you set the environment variable APEX_OPENMP_HISTORY, like this: ```export APEX_OPENMP_HISTORY=`pwd`/results-2017-01-09-15-04-29.csv```.  Running with the converged values gives output like this (note the shorter execution time, due to elimination of tuning/search overhead):
 
 ```
 apex_plugin_init
