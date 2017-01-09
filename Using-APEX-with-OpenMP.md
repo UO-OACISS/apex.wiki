@@ -38,7 +38,7 @@ cd ../install
 As mentioned in the introductory paragraph, this will download, configure, build and install each of Active Harmony, OpenMP runtime with OMPT support and Binutils.  Then the APEX code will be built and installed.
 
 # Step 4: Run the example
-APEX includes a slightly modified version of the [LULESH](https://codesign.llnl.gov/lulesh.php) benchmark kernel. The modifications to the code include changes to the OpenMP pragmas, and a memory allocation. The OpenMP modifications include:
+APEX includes a slightly modified version of the [LULESH](https://codesign.llnl.gov/lulesh.php) benchmark kernel. The modifications to the code include changes to the OpenMP pragmas, and a modified memory allocation to prevent crashes when the number of active threads changes. The OpenMP modifications include:
 * removing the "nowait" argument from OpenMP pragmas
 * adding "schedule(runtime)" to all OpenMP parallel regions
 These changes are necessary so that APEX can dynamically adapt the number of active threads, schedule and chunk size for each parallel region independently.  For more details, see the [IEEE Cluster publication for ARCS, which includes APEX](http://ieeexplore.ieee.org/document/7776543/).
