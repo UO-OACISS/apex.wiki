@@ -52,6 +52,8 @@ cp ../src/examples/OpenMP_Policy/space.json .
 vim ./space.json
 ```
 
+Set the relevant policy plugin options, and run the example.
+
 ```
 export OMP_NUM_THREADS=32  # or max cores
 export APEX_PLUGINS_PATH=`pwd`/lib
@@ -60,7 +62,9 @@ export APEX_OPENMP_SPACE=./space.json
 export APEX_SCREEN_OUTPUT=1
 ./bin/lulesh_OpenMP_2.0 -s 64 -i 25 -p
 ```
+
 The output should look something like this:
+
 ```
 [khuck@godzilla install]$ ./bin/lulesh_OpenMP_2.0 -s 64 -i 25 -p
 apex_plugin_init
