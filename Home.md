@@ -33,3 +33,26 @@ tar -xzf otf2-2.1.tar.gz
 make
 make install
 ```
+
+## Binutils
+
+```
+wget http://ftp.gnu.org/gnu/binutils/binutils-2.32.tar.gz
+tar -xzf binutils-2.32.tar.gz
+cd binutils-2.32
+./configure --prefix=/path/to/install/binutils --disable-dependency-tracking --enable-interwork --disable-multilib --enable-shared --disable-nls --enable-64-bit-bfd --enable-install-libiberty
+make
+make install
+```
+
+## OMPT
+
+```
+git clone https://github.com/OpenMPToolsInterface/LLVM-openmp.git
+cd LLVM-openmp
+mkdir build
+cd build
+cmake -DCMAKE_C_COMPILER=${CC} -DCMAKE_CXX_COMPILER=${CXX} -DCMAKE_INSTALL_PREFIX=/path/to/install/ompt -DCMAKE_BUILD_TYPE=Release ../project_ompt
+make
+make install
+```
