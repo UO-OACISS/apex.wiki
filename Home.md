@@ -10,3 +10,26 @@ On this page, there will be several links to get you up and running with differe
 * Others
 
 [The full APEX documentation is available on the Github web site.](http://khuck.github.io/xpress-apex/)
+
+# Building APEX dependencies
+
+APEX has a number of optional dependencies, here's how to build each one.
+
+## Active Harmony
+
+```bash
+wget https://www.dyninst.org/sites/default/files/downloads/harmony/ah-4.6.0.tar.gz
+tar -xzf ah-4.6.0.tar.gz
+cd activeharmony-4.6.0
+make install prefix=/path/to/install/activeharmony
+```
+
+## OTF2
+
+```
+wget https://www.vi-hps.org/cms/upload/packages/otf2/otf2-2.1.1.tar.gz
+tar -xzf otf2-2.1.tar.gz
+./configure --prefix=/path/to/install/otf2 --enable-shared
+make
+make install
+```
