@@ -17,6 +17,8 @@ APEX has a number of optional dependencies, here's how to build each one.
 
 ## Active Harmony
 
+Required to run APEX policies.
+
 ```bash
 wget https://www.dyninst.org/sites/default/files/downloads/harmony/ah-4.6.0.tar.gz
 tar -xzf ah-4.6.0.tar.gz
@@ -25,6 +27,8 @@ make install prefix=/path/to/install/activeharmony
 ```
 
 ## OTF2
+
+Required to generate OTF2 trace files.
 
 ```
 wget https://www.vi-hps.org/cms/upload/packages/otf2/otf2-2.1.1.tar.gz
@@ -36,6 +40,8 @@ make install
 
 ## Binutils
 
+Required to support OpenMP, in order to find code locations of parallel regions and loops based on instruction pointers.
+
 ```
 wget http://ftp.gnu.org/gnu/binutils/binutils-2.32.tar.gz
 tar -xzf binutils-2.32.tar.gz
@@ -46,6 +52,8 @@ make install
 ```
 
 ## OMPT
+
+Required for OpenMP support.
 
 ```
 git clone https://github.com/OpenMPToolsInterface/LLVM-openmp.git
