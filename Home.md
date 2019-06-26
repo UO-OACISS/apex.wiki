@@ -32,7 +32,8 @@ Required to generate OTF2 trace files.
 
 ```
 wget https://www.vi-hps.org/cms/upload/packages/otf2/otf2-2.1.1.tar.gz
-tar -xzf otf2-2.1.tar.gz
+tar -xzf otf2-2.1.1.tar.gz
+cd otf2-2.1.1
 ./configure --prefix=/path/to/install/otf2 --enable-shared
 make
 make install
