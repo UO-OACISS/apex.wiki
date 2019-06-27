@@ -23,7 +23,8 @@ Required to run APEX policies.
 wget https://www.dyninst.org/sites/default/files/downloads/harmony/ah-4.6.0.tar.gz
 tar -xzf ah-4.6.0.tar.gz
 cd activeharmony-4.6.0
-make install prefix=/path/to/install/activeharmony
+make -i
+make -i install prefix=/path/to/install/activeharmony
 ```
 
 ## OTF2
