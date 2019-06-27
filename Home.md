@@ -17,7 +17,7 @@ APEX has a number of optional dependencies, here's how to build each one.
 
 ## Active Harmony
 
-Required to run APEX policies.
+Required to run APEX policies.  Active Harmony has some code that doesn't compile with pedantic warnings as errors, so in that case, use the `make` options `-i` or `-k` to "ignore errors" and/or "keep going".
 
 ```bash
 wget https://www.dyninst.org/sites/default/files/downloads/harmony/ah-4.6.0.tar.gz
