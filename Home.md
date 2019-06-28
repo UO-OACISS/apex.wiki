@@ -55,7 +55,7 @@ make install
 
 ## OMPT
 
-Required for OpenMP support.
+Required in order to measure OpenMP using the OpenMP Tools Interface.
 
 ```
 git clone https://github.com/OpenMPToolsInterface/LLVM-openmp.git
