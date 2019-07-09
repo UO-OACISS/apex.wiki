@@ -13,7 +13,7 @@ On this page, there will be several links to get you up and running with differe
 
 # Building APEX dependencies
 
-APEX has a number of optional dependencies, here's how to build each one.
+APEX has a number of _**optional**_ dependencies, here's how to build each one.  Please read the note for each one to see if it is required for your scenario.
 
 ## Active Harmony
 
@@ -42,7 +42,7 @@ make install
 
 ## Binutils
 
-Required to support OpenMP, in order to find code locations of parallel regions and loops based on instruction pointers.
+Required to support measurement of OpenMP, in order to find code locations of parallel regions and loops based on instruction pointers.
 
 ```
 wget http://ftp.gnu.org/gnu/binutils/binutils-2.32.tar.gz
