@@ -23,8 +23,8 @@ Required to run APEX policies.  Active Harmony has some code that doesn't compil
 wget https://www.dyninst.org/sites/default/files/downloads/harmony/ah-4.6.0.tar.gz
 tar -xzf ah-4.6.0.tar.gz
 cd activeharmony-4.6.0
-make
-make install prefix=/path/to/install/activeharmony
+make MPICC=mpicc_disabled CFLAGS=-fPIC CXXFLAGS=-fPIC LDFLAGS=-fPIC
+make MPICC=mpicc_disabled CFLAGS=-fPIC CXXFLAGS=-fPIC LDFLAGS=-fPIC install prefix=/path/to/install/activeharmony
 ```
 
 ## OTF2
