@@ -97,7 +97,7 @@ fibonacci(10) == 55
 elapsed time: 0.001749 [s]
 ```
 
-To run and see an APEX summary of execution, set the APEX_SCREEN_OUTPUT environment variable (or export it in your environment):
+To run and see an APEX summary of execution, set the `APEX_SCREEN_OUTPUT` environment variable (or export it in your environment):
 
 ```
 khuck@Kevins-MacBook-Air build % APEX_SCREEN_OUTPUT=1 ./bin/fibonacci
@@ -127,11 +127,11 @@ Timer                                                : #calls  |    mean  |   to
                                         Total timers : 191
 ```
 
-The HPX runtime is instrumented with APEX callbacks, so any HPX task is automatically measured.
+The HPX runtime is instrumented with APEX callbacks, so any HPX task is automatically measured.  Note that because the APEX data is not reduced to node (process/locality) 0 before exit, the screen report is only from node 0 data.
 
 ## APEX Task graphs
 
-APEX can generate task graphs from HPX.  To see them, use the APEX_TASKGRAPH_OUTPUT environment variable:
+APEX can generate task graphs from HPX.  To see them, use the `APEX_TASKGRAPH_OUTPUT` environment variable when the application is executed.  Then run dot (from graphviz) on the resulting taskgraph:
 
 ```
 khuck@Kevins-MacBook-Air build % APEX_TASKGRAPH_OUTPUT=1 ./bin/fibonacci
@@ -156,3 +156,191 @@ apex/                  init/                  taskgraph.0.dot
 khuck@Kevins-MacBook-Air build % open taskgraph.0.dot.pdf
 ```
 
+![images/taskgraph.0.dot.png](images/taskgraph.0.dot.png)
+
+## APEX Scatterplots
+
+APEX can generate scatterplots of a sample (1/100) of tasks that are executed.  The x-axis is the time since start of the program, the y-axis is the duration of the task.  To see them, use the `APEX_SCATTERPLOT_OUTPUT` environment variable, and then run the APEX post-processing python script on them to generate the charts.  For this example, we run with a larger fibonacci number to generate more samples, and we run the fibonacci_futures example, which tries different parallel implementations:
+
+```
+khuck@Kevins-MacBook-Air build % APEX_TASK_SCATTERPLOT=1 ./bin/fibonacci_futures --n-value=20
+fibonacci_serial(20) == 6765,elapsed time:,45086,[s]
+fibonacci_future_one(20) == 6765,elapsed time:,165061319,[s]
+fibonacci(20) == 6765,elapsed time:,32537395,[s]
+fibonacci_fork(20) == 6765,elapsed time:,20437048,[s]
+fibonacci_future(20) == 6765,elapsed time:,65245878,[s]
+fibonacci_future_fork(20) == 6765,elapsed time:,49399325,[s]
+fibonacci_future_when_all(20) == 6765,elapsed time:,68501537,[s]
+fibonacci_future_unwrapped_when_all(20) == 6765,elapsed time:,68637877,[s]
+fibonacci_future_all(20) == 6765,elapsed time:,52566179,[s]
+fibonacci_future_all_when_all(20) == 6765,elapsed time:,50315426,[s]
+khuck@Kevins-MacBook-Air build % ../apex/src/scripts/task_scatterplot.py                     
+Parsed 2467 samples
+Plotting async_launch_policy_dispatch
+Plotting async_launch_policy_dispatch::call
+Plotting async
+Rendering...
+khuck@Kevins-MacBook-Air build % open image.png
+```
+
+![images/scatterplot.png](images/scatterplot.png)
+
+## APEX Tracing
+
+APEX can generate an OTF2 trace suitable for visualization with [Vampir](https://tu-dresden.de/zih/forschung/projekte/vampir/index?set_language=en) (a commercial tool) or [Traveler](https://github.com/hdc-arizona/traveler-integrated).  To collect an OTF2 trace, use the APEX_OTF2 environment variable:
+
+```
+khuck@Kevins-MacBook-Air build % APEX_OTF2=1 ./bin/fibonacci                               
+Rank 0 of 1.
+fibonacci(10) == 55
+elapsed time: 0.003572 [s]
+Closing OTF2 event files...
+Writing OTF2 definition files...
+Writing OTF2 Global definition file...
+Writing OTF2 Node information...
+Writing OTF2 Communicators...
+Closing the archive...
+done.
+```
+
+To validate the trace, you can use the `otf2-print` utility that comes with the OTF2 library:
+
+```
+khuck@Kevins-MacBook-Air build % otf2-print -A ./OTF2_archive/APEX.otf2 
+
+=== OTF2-PRINT ===
+
+Content of OTF2 anchor file:
+Version                        2.2.0
+Chunk size events              1048576
+Chunk size definitions         4194304
+File substrate                 POSIX
+Compression                    NONE
+Number of locations            5
+Number of global definitions   52
+Machine name                   
+Creator                        APEX version stable-6cbbe6b878-master
+Built on: 09:47:32 Jul 17 2020
+C++ Language Standard version : 201402
+Clang Compiler version : 4.2.1 Compatible Apple LLVM 11.0.3 (clang-1103.0.32.62)
+Description                    
+Number of properties           0
+Trace identifier               9a80b630b08826d7
+Number of snapshots:           0
+Number of thumbnails:          0
+
+=== Global Definitions =========================================================
+
+Definition                            ID  Attributes
+--------------------------------------------------------------------------------
+STRING                                 0  ""
+STRING                                 1  "run_helper"
+REGION                                 0  Name: "run_helper" <1> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 2  "load_components_action"
+REGION                                 1  Name: "load_components_action" <2> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 3  "async_launch_policy_dispatch"
+REGION                                 2  Name: "async_launch_policy_dispatch" <3> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 4  "fibonacci_action"
+REGION                                 3  Name: "fibonacci_action" <4> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 5  "apex::profiler_listener::process_profiles"
+REGION                                 4  Name: "apex::profiler_listener::process_profiles" <5> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: MEASUREMENT_SYSTEM, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 6  "apex::process_profiles"
+REGION                                 5  Name: "apex::process_profiles" <6> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: MEASUREMENT_SYSTEM, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 7  "shutdown_all_action"
+REGION                                 6  Name: "shutdown_all_action" <7> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 8  "primary_namespace_colocate_action"
+REGION                                 7  Name: "primary_namespace_colocate_action" <8> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                 9  "broadcast_call_shutdown_functions_action"
+REGION                                 8  Name: "broadcast_call_shutdown_functions_action" <9> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                10  "call_shutdown_functions_action"
+REGION                                 9  Name: "call_shutdown_functions_action" <10> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                11  "async"
+REGION                                10  Name: "async" <11> (Aka. "" <0>), Descr.: "" <0>, Role: TASK, Paradigm: USER, Flags: NONE, File: "" <0>, Begin: 0, End: 0
+STRING                                12  "GUID"
+STRING                                13  "Globaly unique identifier"
+ATTRIBUTE                              0  Name: "GUID" <12>, Description: "Globaly unique identifier" <13>, Type: UINT64
+STRING                                14  "Parent GUID"
+STRING                                15  "Globaly unique identifier of the parent task"
+ATTRIBUTE                              1  Name: "Parent GUID" <14>, Description: "Globaly unique identifier of the parent task" <15>, Type: UINT64
+STRING                                16  "count"
+CLOCK_PROPERTIES                          Ticks per Seconds: 1000000000, Global Offset: 0, Length: 37693000
+STRING                                17  "node"
+STRING                                18  "Kevins-MacBook-Air.local"
+SYSTEM_TREE_NODE                       0  Name: "Kevins-MacBook-Air.local" <18>, Class: "node" <17>, Parent: UNDEFINED
+STRING                                19  "process 93544"
+LOCATION_GROUP                         0  Name: "process 93544" <19>, Type: PROCESS, Parent: "Kevins-MacBook-Air.local" <0>
+STRING                                20  "thread 00"
+LOCATION                               0  Name: "thread 00" <20>, Type: CPU_THREAD, # Events: 11, Group: "process 93544" <0>
+STRING                                21  "thread 01"
+LOCATION                               1  Name: "thread 01" <21>, Type: CPU_THREAD, # Events: 11, Group: "process 93544" <0>
+STRING                                22  "thread 02"
+LOCATION                               2  Name: "thread 02" <22>, Type: CPU_THREAD, # Events: 11, Group: "process 93544" <0>
+STRING                                23  "thread 03"
+LOCATION                               3  Name: "thread 03" <23>, Type: CPU_THREAD, # Events: 11, Group: "process 93544" <0>
+STRING                                24  "thread 04"
+LOCATION                               4  Name: "thread 04" <24>, Type: CPU_THREAD, # Events: 11, Group: "process 93544" <0>
+STRING                                25  "MPI_COMM_WORLD_LOCATIONS"
+GROUP                                  0  Name: "MPI_COMM_WORLD_LOCATIONS" <25>, Type: COMM_LOCATIONS, Paradigm: MPI, Flags: NONE, 1 Member: "thread 00" <0>
+STRING                                26  "MPI_COMM_WORLD_GROUP"
+GROUP                                  1  Name: "MPI_COMM_WORLD_GROUP" <26>, Type: COMM_GROUP, Paradigm: MPI, Flags: NONE, 1 Member: 0 ("thread 00" <0>)
+STRING                                27  "MPI_COMM_WORLD"
+COMM                                   0  Name: "MPI_COMM_WORLD" <27>, Group: "MPI_COMM_WORLD_GROUP" <1>, Parent: UNDEFINED
+=== Events =====================================================================
+Event                               Location            Timestamp  Attributes
+--------------------------------------------------------------------------------
+ENTER                                      2              2500000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+ENTER                                      1              2630000  Region: "load_components_action" <1>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693954), ("Parent GUID" <1>; UINT64; 2)
+LEAVE                                      2              2659000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+ENTER                                      2             29096000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+LEAVE                                      1             29124000  Region: "load_components_action" <1>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693954), ("Parent GUID" <1>; UINT64; 2)
+LEAVE                                      2             29655000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+ENTER                                      3             29666000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693956), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      1             29759000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+LEAVE                                      3             29765000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693956), ("Parent GUID" <1>; UINT64; 2)
+LEAVE                                      1             29772000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+ENTER                                      2             29776000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 9223372036854775811), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      3             29794000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+LEAVE                                      2             29797000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 9223372036854775811), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      1             29882000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387906), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      4             29890000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387908), ("Parent GUID" <1>; UINT64; 2)
+LEAVE                                      3             29894000  Region: "run_helper" <0>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2), ("Parent GUID" <1>; UINT64; 0)
+LEAVE                                      4             29909000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387908), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      2             29912000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387908), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      4             29939000  Region: "fibonacci_action" <3>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693958), ("Parent GUID" <1>; UINT64; 4611686018427387908)
+LEAVE                                      1             29948000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387906), ("Parent GUID" <1>; UINT64; 2)
+LEAVE                                      2             29951000  Region: "async_launch_policy_dispatch" <2>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 4611686018427387908), ("Parent GUID" <1>; UINT64; 2)
+ENTER                                      3             29953000  Region: "fibonacci_action" <3>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 9223372036854775813), ("Parent GUID" <1>; UINT64; 4611686018427387906)
+ENTER                                      1             29965000  Region: "fibonacci_action" <3>
+                                                                   ADDITIONAL ATTRIBUTES: ("GUID" <0>; UINT64; 2305843009213693960), ("Parent GUID" <1>; UINT64; 4611686018427387908)
+...
+```
+
+A view of the trace in Vampir:
+
+![images/vampir_fibonacci.png](images/vampir_fibonacci.png)
+
+A view of the trace in Traveler:
+
+![images/traveler_fibonacci.png](images/traveler_fibonacci.png)
