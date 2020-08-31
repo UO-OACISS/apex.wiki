@@ -74,12 +74,12 @@ cmake \
 -DHPX_WITH_TOOLS=ON \
 -DHPX_WITH_TESTS=ON \
 -DHPX_WITH_EXAMPLES=ON \
--DHPX_WITH_APEX=TRUE \
--DHPX_WITH_APEX_TAG=develop \
--DAPEX_WITH_ACTIVEHARMONY=FALSE \
--DAPEX_WITH_OTF2=TRUE \
--DOTF2_ROOT=${otf2} \
--DAPEX_WITH_PAPI=FALSE \
+-DHPX_WITH_APEX=TRUE \                  # Enables APEX support
+-DHPX_WITH_APEX_TAG=develop \           # Optional, only for getting latest code updates
+-DAPEX_WITH_ACTIVEHARMONY=FALSE \       # Optional, used for executing policies for runtime adaptation
+-DAPEX_WITH_OTF2=TRUE \                 # Optional, used for generating OTF2 traces read by Vampir/Traveler
+-DOTF2_ROOT=${otf2} \                   # Optional, path to OTF2 library installation
+-DAPEX_WITH_PAPI=FALSE \                # Optional, enables hardware counter support
 ..
 
 make -j8 -l8 core tests.examples.quickstart
