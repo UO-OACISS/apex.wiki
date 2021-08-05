@@ -9,7 +9,7 @@ On this page, there will be several links to get you up and running with differe
 * OCR
 * Others
 
-[The full APEX documentation is available on the Github web site.](http://khuck.github.io/xpress-apex/)
+[The full APEX documentation is available on the Github web site.](http://uo-oaciss.github.io/apex/)
 
 # Building APEX dependencies
 
