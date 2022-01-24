@@ -353,7 +353,7 @@ To see the task dependency hierarchy, run with the `--apex:tasktree` option, whi
 |   |-> 0.00001 - 0.0017% [1] {min=0.0000, max=0.0000, mean=0.0000, var=-0.0000, std dev=nan} cudaDeviceSetCacheConfig 
 |   Remainder: 0.0764 - 17.5800%
 ```
-To fully capture the time spent in the Kokkos kernel (not just the launch), use the `--apex:kokkos_fence` option:
+To inclusively capture the time spent in the Kokkos kernel (not just the launch), use the `--apex:kokkos_fence` option, which will explicitly fence for each Kokkos region:
 ```
 |-> 0.72432 - 100.0000% [1] {min=0.7243, max=0.7243, mean=0.7243, var=-0.0000, std dev=nan} APEX MAIN 
 |   |-> 0.25000 - 34.5144% [65] {min=0.0000, max=0.2402, mean=0.0038, var=0.0009, std dev=0.0296} cudaDeviceSynchronize 
