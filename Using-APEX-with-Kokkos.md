@@ -1,4 +1,4 @@
-# Building APEX to measure Kokkos applications
+# Building/Using APEX to measure Kokkos applications
 
 ## General
 
@@ -180,22 +180,16 @@ cmake \
 -DCMAKE_C_COMPILER=`which gcc` \
 -DCMAKE_CXX_COMPILER=`which g++` \
 -DCMAKE_BUILD_TYPE=Release \
--DCMAKE_INSTALL_PREFIX=../install_gorgon \
+-DCMAKE_INSTALL_PREFIX=../install \
 -DAPEX_WITH_CUDA=TRUE \
 ..```
 
 Then, to add measurement of CUDA, add the `--apex:cuda` option:
 ```bash
-$ ../xpress-apex/install_gorgon/bin/apex_exec --apex:kokkos --apex:cuda ./test_default.cuda 
+$ ../apex/install/bin/apex_exec --apex:kokkos --apex:cuda ./test_default.cuda 
 Program to run : ./test_default.cuda
-read_proc enter
-Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
-  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
-  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
-  For unit testing set OMP_PROC_BIND=false
 Kokkos execution space: Cuda
 sum = 1
-read_proc exit
 
 Elapsed time: 0.559486 seconds
 Total processes detected: 1
