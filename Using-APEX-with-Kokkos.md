@@ -454,6 +454,7 @@ To inclusively capture the time spent in the Kokkos kernel (not just the launch)
 |   Remainder: 0.0910 - 12.5608%
 ```
 ## HIP Support
-coming soon
+Similar to CUDA support, just add the `-DAPEX_WITH_HIP=TRUE` flag when configuring APEX, and if necessary provide the path to the ROCm install with `-DROCM_ROOT=/opt/rocm-4.5.2` (or equivalent).
+
 ## OpenMP Support
-coming soon
+If the OpenMP runtime provides OMPT support, you can enable support with `-DAPEX_WITH_OMPT=TRUE`.  The CMake configuration should detect whether the runtime and compiler provide the necessary support.  If not, and the compiler is GCC or LLVM-based (Intel, Clang - but not Apple clang), you can potentially have APEX build a runtime drop-in replacement LLVM OpenMP runtime with the support with the `-DAPEX_BUILD_OMPT=TRUE` flag.  Please note that OpenMP target offload will not be supported in this mode.
