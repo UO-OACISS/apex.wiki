@@ -182,9 +182,11 @@ cmake \
 -DCMAKE_BUILD_TYPE=Release \
 -DCMAKE_INSTALL_PREFIX=../install \
 -DAPEX_WITH_CUDA=TRUE \
-..```
+..
+```
 
 Then, to add measurement of CUDA, add the `--apex:cuda` option:
+
 ```bash
 $ ../apex/install/bin/apex_exec --apex:kokkos --apex:cuda ./test_default.cuda 
 Program to run : ./test_default.cuda
