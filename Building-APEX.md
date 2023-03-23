@@ -55,3 +55,4 @@ Here are specific instructions on how to build APEX on different HPC systems:
 
  * [Summit](Building-APEX-on-Summit)
  * [Crusher](Building-APEX-on-Crusher)
+ * [Perlmutter](Building-APEX-on-Perlmutter)
