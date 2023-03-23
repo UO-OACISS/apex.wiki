@@ -45,3 +45,7 @@ cmake -B build \
 cmake --build build
 cmake --install build
 ```
+
+## Using APEX on Crusher to collect a roofline
+
+
