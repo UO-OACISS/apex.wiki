@@ -1,8 +1,11 @@
 The APEX CMake configuration will download and build all requested dependencies, if desired.  The easiest way to install APEX for Summit is with spack, doing:
+
 ```bash
 spack install apex
 ```
+
 If you're not using spack, the next easiest way is to use this installation script in the `apex` directory, after doing `git clone https://github.com/UO-OACISS/apex`:
+
 ```bash
 module reset
 module unload darshan-runtime xl
@@ -40,6 +43,7 @@ ${cwd}
 make -j8
 make -j install
 ```
+
 You can speed up the build considerably if you elect not to use some features:
 * `-DAPEX_WITH_OMPT=FALSE` if you don't need OpenMP measurement (can conflict with some OpenMP offloading currently)
 * `-DAPEX_WITH_ACTIVEHARMONY=FALSE` if you don't need APEX policies (Kokkos autotuning will still be available)
