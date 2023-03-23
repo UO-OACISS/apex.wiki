@@ -53,6 +53,6 @@ cmake -B ${builddir} \
 
 Here are specific instructions on how to build APEX on different HPC systems:
 
- * [Summit](Building-APEX-on-Summit)
- * [Crusher](Building-APEX-on-Crusher)
- * [Perlmutter](Building-APEX-on-Perlmutter)
+ * [Summit](Building-APEX-on-OLCF-Summit)
+ * [Crusher](Building-APEX-on-OLCF-Crusher)
+ * [Perlmutter](Building-APEX-on-NERSC-Perlmutter)
