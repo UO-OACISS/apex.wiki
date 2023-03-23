@@ -25,8 +25,8 @@ rm -rf ${builddir} ${instdir}
 
 set -x
 cmake -B build \
--DCMAKE_C_COMPILER=amdclang \
--DCMAKE_CXX_COMPILER=amdclang++ \
+-DCMAKE_C_COMPILER=`which cc` \
+-DCMAKE_CXX_COMPILER=`which CC` \
 -DCMAKE_BUILD_TYPE=Release \
 -DCMAKE_INSTALL_PREFIX=${instdir} \
 -DAPEX_WITH_PAPI=TRUE \
@@ -36,6 +36,7 @@ cmake -B build \
 -DAPEX_WITH_BFD=TRUE \
 -DAPEX_WITH_OTF2=TRUE \
 -DAPEX_WITH_PLUGINS=TRUE \
+-DAPEX_WITH_ACTIVEHARMONY=TRUE \
 -DAPEX_WITH_MPI=TRUE \
 -DROCM_ROOT=${OLCF_ROCM_ROOT} \
 -DPAPI_ROOT=/gpfs/alpine/world-shared/gen010/papi_bitbucket_07_18_2022/crusher \
