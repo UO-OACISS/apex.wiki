@@ -10,7 +10,7 @@ _Note_: For an APEX tutorial, please see the official [APEX Tutorial](https://gi
 
 APEX has a number of _**optional**_ dependencies, here's how to build each one. These dependencies can optionally be built in-place with APEX, and the best scenario is to use installed modules on your system if they are available.
 
-### Useful Dependencies:
+### Useful Dependencies
 
  * Binutils
  * OTF2
@@ -28,7 +28,7 @@ APEX has a number of _**optional**_ dependencies, here's how to build each one. 
  * [StarPU](https://starpu.gitlabpages.inria.fr)
  * [PhiProf](https://github.com/fmihpc/phiprof)
 
-### Less Common Libraries:
+### Less Common Libraries
 
  * TC Malloc (heap manager from Google Performance Tools, may reduce overhead, YMMV)
  * JE Malloc (another heap manager, may reduce overhead, YMMV)
