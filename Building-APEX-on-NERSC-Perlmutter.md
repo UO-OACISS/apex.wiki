@@ -33,3 +33,5 @@ cmake .. -B build \
 cmake --build build -j8
 cmake --install build
 ```
+
+If you are not using autotuning features or Vampir tracing, you can omit the `APEX_WITH_ACTIVEHARMONY`, `APEX_WITH_PLUGINS` and `APEX_WITH_OTF2` options.
