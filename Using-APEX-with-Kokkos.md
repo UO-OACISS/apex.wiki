@@ -461,3 +461,13 @@ Similar to CUDA support, just add the `-DAPEX_WITH_HIP=TRUE` flag when configuri
 
 ## OpenMP Support
 If the OpenMP runtime provides OMPT support, you can enable support with `-DAPEX_WITH_OMPT=TRUE`.  The CMake configuration should detect whether the runtime and compiler provide the necessary support.  If not, and the compiler is GCC or LLVM-based (Intel, Clang - but not Apple clang), you can potentially have APEX build a runtime drop-in replacement LLVM OpenMP runtime with the support with the `-DAPEX_BUILD_OMPT=TRUE` flag.  Please note that OpenMP target offload will not be supported in this mode.
+
+## Autotuning Support
+As of December, 2023, the CUDA backend is the only one supported by Kokkos Autotuning. To enable autotuning support in Kokkos, the `-DKokkos_ENABLE_TUNING=ON` flag should be used to build Kokkos. To enable tuning with APEX at runtime, run with:
+
+```
+apex_exec --apex:kokkos --apex:kokkos_tuning <kokkos-application> --kokkos-tune-internals
+```
+
+To see the evolution of the counters, add the `--apex:scatter` and post-process with the `counter_scatterplot.py` script.
+
