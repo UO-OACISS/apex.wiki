@@ -469,5 +469,14 @@ As of December, 2023, the CUDA backend is the only one supported by Kokkos Autot
 apex_exec --apex:kokkos --apex:kokkos_tuning <kokkos-application> --kokkos-tune-internals
 ```
 
-To see the evolution of the counters, add the `--apex:scatter` and post-process with the `counter_scatterplot.py` script.
+To see the evolution of the counters, add the `--apex:scatter` and post-process with the `counter_scatterplot.py` script. Some of the environment variables that control behavior are:
+```
+export APEX_KOKKOS_VERBOSE=1    # enable verbose output
+export APEX_KOKKOS_COUNTERS=1      # enable collection of counters during tuning
+export APEX_KOKKOS_TUNING_WINDOW=1      # how many times to evaluate each configuration (minimum time is chosen as representative)
+export APEX_KOKKOS_TUNING_POLICY=simulated_annealing    # search strategy option - default
+export APEX_KOKKOS_TUNING_POLICY=exhaustive             # search strategy option
+export APEX_KOKKOS_TUNING_POLICY=random                 # search strategy option
+```
+
 
