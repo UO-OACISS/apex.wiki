@@ -174,7 +174,7 @@ where APEX options are zero or more of:
 
 ## CUDA Support
 
-To enable CUDA / CUPTI support, reconfigure/recompile APEX with CUDA support enabled (assuming the CUDA environment is set up and nvcc is in your path):
+To enable CUDA / CUPTI support, reconfigure/recompile APEX with CUDA support enabled (assuming the CUDA environment is set up and nvcc is in your path). You _may_ also need to provide the CUDAToolkit path with `-DCUDAToolkit_ROOT=/path/to/cuda`:
 ```bash
 cmake \
 -DCMAKE_C_COMPILER=`which gcc` \
@@ -182,6 +182,7 @@ cmake \
 -DCMAKE_BUILD_TYPE=Release \
 -DCMAKE_INSTALL_PREFIX=../install \
 -DAPEX_WITH_CUDA=TRUE \
+-DCUDAToolkit_ROOT=/packages/nvhpc/22.11_cuda11.8/Linux_x86_64/22.11/cuda/11.8 \
 ..
 ```
 
