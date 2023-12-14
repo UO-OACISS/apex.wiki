@@ -275,7 +275,7 @@ Kokkos::parallel_for [Type:Cuda, Device: 0] Kokko... :       10      0.000      
 ------------------------------------------------------------------------------------------------
                                         Total timers : 479
 ```
-To see the task dependency hierarchy, run with the `--apex:tasktree` option, which will generate both a Graphviz DOT file as well as a human-readable `tasktree.0.txt` file:
+To see the task dependency hierarchy, run with the `--apex:tasktree` option, which will generate a `apex_tasktree.csv` file that can be post-processed by `apex-treesummary.py` to generate a Graphviz DOT file as well as a human-readable `tasktree.txt` file:
 ![images/kokkos-tasktree.png](images/kokkos-tasktree.png)
 ```
 |-> 0.43476 - 100.0000% [1] {min=0.4348, max=0.4348, mean=0.4348, var=0.0000, std dev=0.0000} APEX MAIN 
