@@ -479,4 +479,9 @@ export APEX_KOKKOS_TUNING_POLICY=exhaustive             # search strategy option
 export APEX_KOKKOS_TUNING_POLICY=random                 # search strategy option
 ```
 
-
+| Variable  | Values | Description |
+| ------------- | ------------- | ------------- |
+| APEX_KOKKOS_VERBOSE | 0,1 | enable verbose output
+| APEX_KOKKOS_COUNTERS | 0,1 | enable collection of counters during tuning
+| APEX_KOKKOS_TUNING_WINDOW | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative) |
+| APEX_KOKKOS_TUNING_POLICY | simulated_annealing, exhaustive, random | search strategy option, simulated_annealing is default
