@@ -25,5 +25,6 @@ ${installdir}/bin/apex_exec --apex:cuda <your test program without MPI>
 Notes:
 * To generate a task tree, add `--apex:tasktree`
 * To generate a Perfetto trace, add `--apex:gtrace`
+* If you are not interested in the CUDA measurement, you can drop the `--apex:cuda` argument.
 * There are currently bugs in the MPI reduction of profile data, it's being investigated
 * There is also bugs discovered when testing with PaRSEC, it's being investigated
