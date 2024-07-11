@@ -1,7 +1,7 @@
 The APEX CMake configuration will download and build all requested dependencies, if desired.  The easiest way to install APEX for Perlmutter is with spack, doing:
 
 ```bash
-spack install apex
+spack install apex +cuda +mpi +lmsensors +binutils +papi
 ```
 
 If you're not using spack, the next easiest way is to do the following:
