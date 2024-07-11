@@ -38,7 +38,7 @@ After building, you can run with APEX by inserting `apex_exec` between your srun
 
 ```
 srun --label --unbuffered -N ${SLURM_JOB_NUM_NODES} -n ${n_mpi_ranks} -c ${OMP_NUM_THREADS} --cpu-bind=threads --ntasks-per-node=${n_mpi_ranks_per_node} --gpus-per-task=1 --gpu-bind=single:1 \
-../apex/install/bin/apex_exec --apex:mpi --apex:monitor-gpu --apex:scatter --apex:meminfo \
+../apex/install/bin/apex_exec --apex:mpi --apex:monitor-gpu --apex:scatter \
 ${MY_EXE}
 ```
 
