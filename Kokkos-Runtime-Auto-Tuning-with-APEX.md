@@ -305,7 +305,21 @@ New best! 1.91874e+06 k: 31 kmax: 400 temp: 0.0775, Bench: 20
 New best! 1.91457e+06 k: 50 kmax: 400 temp: 0.125, Bench: 20
 APEX: Tuning has converged for session 1.
 ```
-So after 50 tuning steps, the _internal_ occupancy setting converged to 20. The search continued for 400 total steps, but a better setting was not discovered. Note also that the convergence settings are written out to a YAML file for future executions, and can be used as cached results. If we execute a third time without deleting those cached results, we should in our output `Reading cache of Kokkos tuning results from: './apex_converged_tuning.yaml'`, and the runtime is slightly faster: 2.15 seconds in this case. That is because the overhead of runtime searching has been removed.
+So after 50 tuning steps, the _internal_ occupancy setting converged to 20. The search continued for 400 total steps, but a better setting was not discovered. Note also that the convergence settings are written out to a YAML file for future executions, and can be used as cached results. If we execute a third time without deleting those cached results, we should in our output `Reading cache of Kokkos tuning results from: './apex_converged_tuning.yaml'`, and the runtime is slightly faster: 2.15 seconds in this case. That is because the overhead of runtime searching has been removed:
+```
+...
+Reading cache of Kokkos tuning results from: './apex_converged_tuning.yaml'
+...
+Command line: occupancy --kokkos-tune-internals 
+Start Date/Time: 10/09/2024 15:47:36
+Elapsed time: 2.14919 seconds
+Total processes detected: 1
+HW Threads detected on rank 0: 1
+Worker Threads observed on rank 0: 1
+Available CPU time on rank 0: 2.14919 seconds
+Available CPU time on all ranks: 2.14919 seconds
+...
+```
  
 ## 1D, 2D Stencil (OpenMP)
 
