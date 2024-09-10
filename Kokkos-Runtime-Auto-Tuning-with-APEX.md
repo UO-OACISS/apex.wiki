@@ -340,7 +340,9 @@ New best! 1.94301e+06 k: 4 kmax: 20, Bench: 20
 New best! 1.93743e+06 k: 5 kmax: 20, Bench: 25
 APEX: Tuning has converged for session 1.
 ```
-...a slightly different convergence value of 25, but close in performance to the simulated annealing search convergence execution time of 1.91457e+06 nanoseconds, showing that with small kernels on noisy systems, tuning can be somewhat inexact although within statistical error bounds.
+...a slightly different convergence value of 25, but close in performance to the simulated annealing search convergence execution time of 1.91457e+06 nanoseconds, showing that with small kernels on noisy systems, tuning can be somewhat inexact although within statistical error bounds. If we add the `--apex:gtrace` flag and collect a trace, we can load it into Perfetto and see what is happening in the search:
+
+![images/occupancy-exhaustive-gtrace.png](images/occupancy-exhaustive-gtrace.png)
 
 ## 1D, 2D Stencil (OpenMP)
 
