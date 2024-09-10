@@ -293,8 +293,20 @@ Kokkos::parallel_for [Cuda, Dev:0] Kokkos::View::in… :      1     0.00     0.0
 --------------------------------------------------------------------------------
                                         Total timers : 1002
 ```
-...giving us a runtime of 2.21 seconds!
-
+...giving us a runtime of 2.21 seconds! So what is happening here? We can see some verbose tuning output from the tuner, giving us progress on different occupancy settings and their resulting runtime, as we converge:
+```
+New best! 1.9649e+06 k: 1 kmax: 400 temp: 0.0025, Bench: 40
+New best! 1.95618e+06 k: 2 kmax: 400 temp: 0.005, Bench: 40
+New best! 1.93264e+06 k: 3 kmax: 400 temp: 0.0075, Bench: 30
+New best! 1.93043e+06 k: 6 kmax: 400 temp: 0.015, Bench: 30
+New best! 1.92966e+06 k: 14 kmax: 400 temp: 0.035, Bench: 35
+New best! 1.92404e+06 k: 17 kmax: 400 temp: 0.0425, Bench: 20
+New best! 1.91874e+06 k: 31 kmax: 400 temp: 0.0775, Bench: 20
+New best! 1.91457e+06 k: 50 kmax: 400 temp: 0.125, Bench: 20
+APEX: Tuning has converged for session 1.
+```
+So after 50 tuning steps, the _internal_ occupancy setting converged to 20. The search continued for 400 total steps, but a better setting was not discovered. Note also that the convergence settings are written out to a YAML file for future executions, and can be used as cached results. If we execute a third time without deleting those cached results, we should in our output `Reading cache of Kokkos tuning results from: './apex_converged_tuning.yaml'`, and the runtime is slightly faster: 2.15 seconds in this case. That is because the overhead of runtime searching has been removed.
+ 
 ## 1D, 2D Stencil (OpenMP)
 
 ## Deep Copy
