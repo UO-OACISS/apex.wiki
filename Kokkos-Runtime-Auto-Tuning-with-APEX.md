@@ -60,14 +60,38 @@ where APEX options are zero or more of:
 ## Kokkos runtime arguments
 In order to enable Kokkos internal tuning for some examples, we will use the `--kokkos-tune-internals` runtime flag, but keep in mind that this is only needed to tune Kokkos internals - some examples will tune explicitly. The difference will hopefully become obvious as we go along.
 
+## Other Environment Variables
+Other environment variables are helpful or even necessary when performing the runtime auto tuning:
+
+| Variable  | Values | Description |
+| ------------- | ------------- | ------------- |
+| `APEX_KOKKOS_VERBOSE` | 0,1 | enable verbose output - useful for debugging purposes
+| `APEX_KOKKOS_COUNTERS` | 0,1 | enable collection of counters during tuning
+| `APEX_KOKKOS_TUNING_WINDOW` | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative) |
+| `APEX_KOKKOS_TUNING_POLICY` | `simulated_annealing`, `genetic_search`, `exhaustive`, `random` | search strategy option, `simulated_annealing` is default
+
+### Note about search strategies
+For Kokkos runtime auto tuning, `simulated_annealing` seems to provide a good compromise between faster convergence and avoiding a local minima. `genetic_search` can be faster to converge when dealing with many different output variables to tune (i.e. 6D View Deep Copy).
+
+There are other OpenMP environment variables that are requested by the Kokkos runtime:
+
+| Variable  | Values | Description |
+| ------------- | ------------- | ------------- |
+| `OMP_NUM_THREADS` | 1-N | the number of OpenMP CPU threads to use, where N is the number of hardware threads available on the machine. For more information, see https://www.openmp.org/spec-html/5.1/openmpse59.html#x325-5000006.2
+| `OMP_PROC_BIND` | `true`, `false`, `primary`, `close`, `spread` | For details, see https://www.openmp.org/spec-html/5.1/openmpse61.html#x327-5020006.4
+| `OMP_PLACES` | `threads`, `cores`, `ll_caches`, `numa_domains`, `sockets`, processor list | For details, see https://www.openmp.org/spec-html/5.1/openmpse62.html#x328-5030006.5
+
+
+
 # Examples
-The examples in this section are from https://github.com/khuck/apex-kokkos-tuning.
+The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge.
+
+## Occupancy
+This example demonstrates how the __internal__ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, 
 
 ## 1D, 2D Stencil (OpenMP)
 
 ## Deep Copy
-
-## Occupancy
 
 ## Matrix Multiply 2D Tiling (OpenMP)
 
