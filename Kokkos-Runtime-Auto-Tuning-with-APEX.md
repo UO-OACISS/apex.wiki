@@ -4,7 +4,7 @@ Kokkos has an API that can be used to construct a tuning context around a comput
 # Build configuration settings
 The CUDA (and possibly others) execution space has support for tuning internal Kokkos parameters for MDRange and Team policies. To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable.
 
-To build and run the examples in this article, do the following (your compilers and Kokkos architectures/options may vary):
+To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary. These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`_):
 ```
 git clone https://github.com/khuck/apex-kokkos-tuning.git
 cd apex-kokkos-tuning
@@ -31,7 +31,7 @@ The only APEX-specific CMake variable are the `-DAPEX_WITH_CUDA=TRUE` and `-DCUD
 # Runtime settings
 There are dozens of APEX runtime options, however there are only a few needed to enable Kokkos support and the runtime auto tuning. For convenience, we will set the `$PATH` environment variable to include the installation bin directory and the directory with the test examples:
 ```
-export PATH=`pwd`/install/bin:`pwd`/tests:${PATH}
+export PATH=`pwd`/install/bin:`pwd`/build/tests:${PATH}
 ```
 at runtime, we will use the `apex_exec` wrapper script to configure APEX, and a handful of options (only those discussed in the article are listed below):
 ```
@@ -87,7 +87,213 @@ There are other OpenMP environment variables that are requested by the Kokkos ru
 The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge.
 
 ## Occupancy
-This example demonstrates how the __internal__ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, 
+This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy:
+```
+Kokkos::RangePolicy<> p(0, left.extent(0));
+auto const p_occ = Kokkos::Experimental::prefer(p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO});
+```
+To run the example without tuning, we do:
+```
+apex_exec --apex:kokkos --apex:kokkos-fence occupancy
+```
+and get output something like the following:
+```
+[khuck@voltar apex-kokkos-tuning]$ apex_exec --apex:kokkos --apex:kokkos-fence occupancy
+  ___  ______ _______   __
+ / _ \ | ___ \  ___\ \ / /
+/ /_\ \| |_/ / |__  \ V /
+|  _  ||  __/|  __| /   \
+| | | || |   | |___/ /^\ \
+\_| |_/\_|   \____/\/   \/
+APEX Version: v2.6.5-e44221a3-develop
+Built on: 15:35:38 Sep 10 2024 (RelWithDebInfo)
+C++ Language Standard version : 201703
+GCC Compiler version : 8.5.0 20210514 (Red Hat 8.5.0-20)
+Configured features: Pthread, CUDA, PLUGINS
+
+Executing command line: occupancy 
+  Kokkos Version: 4.4.99
+Compiler:
+  KOKKOS_COMPILER_GNU: 850
+  KOKKOS_COMPILER_NVCC: 1170
+Architecture:
+  CPU architecture: none
+  Default Device: N6Kokkos4CudaE
+  GPU architecture: AMPERE80
+  platform: 64bit
+Atomics:
+Vectorization:
+  KOKKOS_ENABLE_PRAGMA_IVDEP: no
+  KOKKOS_ENABLE_PRAGMA_LOOPCOUNT: no
+  KOKKOS_ENABLE_PRAGMA_UNROLL: no
+  KOKKOS_ENABLE_PRAGMA_VECTOR: no
+Memory:
+Options:
+  KOKKOS_ENABLE_ASM: yes
+  KOKKOS_ENABLE_CXX17: yes
+  KOKKOS_ENABLE_CXX20: no
+  KOKKOS_ENABLE_CXX23: no
+  KOKKOS_ENABLE_CXX26: no
+  KOKKOS_ENABLE_DEBUG_BOUNDS_CHECK: no
+  KOKKOS_ENABLE_HWLOC: no
+  KOKKOS_ENABLE_LIBDL: yes
+Host Parallel Execution Space:
+  KOKKOS_ENABLE_OPENMP: yes
+
+OpenMP Runtime Configuration:
+Kokkos::OpenMP thread_pool_topology[ 1 x 8 x 1 ]
+Device Execution Space:
+  KOKKOS_ENABLE_CUDA: yes
+Cuda Options:
+  KOKKOS_ENABLE_CUDA_LAMBDA: yes
+  KOKKOS_ENABLE_CUDA_LDG_INTRINSIC: yes
+  KOKKOS_ENABLE_CUDA_RELOCATABLE_DEVICE_CODE: no
+  KOKKOS_ENABLE_CUDA_UVM: no
+  KOKKOS_ENABLE_IMPL_CUDA_MALLOC_ASYNC: yes
+
+Cuda Runtime Configuration:
+macro  KOKKOS_ENABLE_CUDA      : defined
+macro  CUDA_VERSION          = 11070 = version 11.7
+Kokkos::Cuda[ 0 ] NVIDIA A100 80GB PCIe capability 8.0, Total Global Memory: 79.15 GiB, Shared Memory per Block: 48 KiB : Selected
+Kokkos::Cuda[ 1 ] Tesla V100-PCIE-16GB capability 7.0, Total Global Memory: 15.77 GiB, Shared Memory per Block: 48 KiB
+Kokkos::Cuda[ 2 ] Tesla P100-PCIE-16GB capability 6.0, Total Global Memory: 15.89 GiB, Shared Memory per Block: 48 KiB
+Not Tuning!
+No Kokkos allocation Leaks on rank 0!
+
+Command line: occupancy 
+Start Date/Time: 10/09/2024 15:39:13
+Elapsed time: 6.87937 seconds
+Total processes detected: 1
+HW Threads detected on rank 0: 1
+Worker Threads observed on rank 0: 1
+Available CPU time on rank 0: 6.87937 seconds
+Available CPU time on all ranks: 6.87937 seconds
+
+Counter                                              :  #samp |   mean  |  max
+--------------------------------------------------------------------------------
+                               1 Minute Load average :      7     2.00     2.00 
+                                         CPU Guest % :      6     0.00     0.00 
+                                      CPU I/O Wait % :      6     1.53     1.69 
+                                           CPU IRQ % :      6     0.15     0.16 
+                                          CPU Idle % :      6    69.22    70.62 
+                                          CPU Nice % :      6     0.00     0.00 
+                                         CPU Steal % :      6     0.00     0.00 
+                                        CPU System % :      6     1.92     2.80 
+                                          CPU User % :      6    27.12    28.10 
+                                      CPU soft IRQ % :      6     0.07     0.08 
+                                         DRAM Energy :      6    11.50    13.00 
+                                    Package-0 Energy :      6   124.67   126.00 
+                                      status:Threads :      7    10.71    11.00 
+                                    status:VmData kB :      7 1.08e+05 1.15e+05 
+                                     status:VmExe kB :      7   864.00   864.00 
+                                     status:VmHWM kB :      7 1.18e+05 1.37e+05 
+                                     status:VmLck kB :      7     0.00     0.00 
+                                     status:VmLib kB :      7 1.27e+04 1.27e+04 
+                                     status:VmPTE kB :      7   421.71   464.00 
+                                    status:VmPeak kB :      7 1.54e+08 1.80e+08 
+                                     status:VmPin kB :      7     0.00     0.00 
+                                     status:VmRSS kB :      7 1.18e+05 1.37e+05 
+                                    status:VmSize kB :      7 1.54e+08 1.80e+08 
+                                     status:VmStk kB :      7   136.00   136.00 
+                                    status:VmSwap kB :      7     0.00     0.00 
+                   status:nonvoluntary_ctxt_switches :      7    45.71    90.00 
+                      status:voluntary_ctxt_switches :      7    16.14    18.00 
+--------------------------------------------------------------------------------
+
+CPU Timers                                           : #calls|   mean |   total
+--------------------------------------------------------------------------------
+                                           APEX MAIN :      1     6.88     6.88 
+          int apex_preload_main(int, char**, char**) :      1     6.88     6.88 
+            Kokkos::parallel_for [Cuda, Dev:0] Bench :   1000     0.01     6.58 
+Kokkos::parallel_for [Cuda, Dev:0] Kokkos::View::in… :      1     0.00     0.00 
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+                                        Total timers : 1002
+```
+...so we had a runtime of 6.87 seconds. If we run again with tuning enabled:
+```
+apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence --apex:tasktree occupancy --kokkos-tune-internals
+```
+we should get output like this (most of the superfluous noise removed):
+```
+[khuck@voltar apex-kokkos-tuning]$ apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence --apex:tasktree occupancy --kokkos-tune-internals
+...
+Cuda Runtime Configuration:
+macro  KOKKOS_ENABLE_CUDA      : defined
+macro  CUDA_VERSION          = 11070 = version 11.7
+Kokkos::Cuda[ 0 ] NVIDIA A100 80GB PCIe capability 8.0, Total Global Memory: 79.15 GiB, Shared Memory per Block: 48 KiB : Selected
+Kokkos::Cuda[ 1 ] Tesla V100-PCIE-16GB capability 7.0, Total Global Memory: 15.77 GiB, Shared Memory per Block: 48 KiB
+Kokkos::Cuda[ 2 ] Tesla P100-PCIE-16GB capability 6.0, Total Global Memory: 15.89 GiB, Shared Memory per Block: 48 KiB
+Tuning!
+New best! 1.9649e+06 k: 1 kmax: 400 temp: 0.0025, Bench: 40
+New best! 1.95618e+06 k: 2 kmax: 400 temp: 0.005, Bench: 40
+New best! 1.93264e+06 k: 3 kmax: 400 temp: 0.0075, Bench: 30
+New best! 1.93043e+06 k: 6 kmax: 400 temp: 0.015, Bench: 30
+New best! 1.92966e+06 k: 14 kmax: 400 temp: 0.035, Bench: 35
+New best! 1.92404e+06 k: 17 kmax: 400 temp: 0.0425, Bench: 20
+New best! 1.91874e+06 k: 31 kmax: 400 temp: 0.0775, Bench: 20
+New best! 1.91457e+06 k: 50 kmax: 400 temp: 0.125, Bench: 20
+APEX: Tuning has converged for session 1.
+[20]
+No Kokkos allocation Leaks on rank 0!
+
+Command line: occupancy --kokkos-tune-internals 
+Start Date/Time: 10/09/2024 15:43:01
+Elapsed time: 2.21315 seconds
+Total processes detected: 1
+HW Threads detected on rank 0: 1
+Worker Threads observed on rank 0: 1
+Available CPU time on rank 0: 2.21315 seconds
+Available CPU time on all ranks: 2.21315 seconds
+
+Counter                                              :  #samp |   mean  |  max
+--------------------------------------------------------------------------------
+                               1 Minute Load average :      3    14.67    21.00 
+                                         CPU Guest % :      2     0.00     0.00 
+                                      CPU I/O Wait % :      2     1.51     1.58 
+                                           CPU IRQ % :      2     0.16     0.16 
+                                          CPU Idle % :      2    68.90    69.38 
+                                          CPU Nice % :      2     0.00     0.00 
+                                         CPU Steal % :      2     0.00     0.00 
+                                        CPU System % :      2     1.58     1.78 
+                                          CPU User % :      2    27.75    28.39 
+                                      CPU soft IRQ % :      2     0.12     0.14 
+                                         DRAM Energy :      2    12.50    13.00 
+                                    Package-0 Energy :      2   134.50   136.00 
+[kokkos.kernel_name:Bench,kokkos.kernel_type:parall… :      1     0.00     0.00 
+[kokkos.kernel_name:Bench,kokkos.kernel_type:parall… :   1000    20.37    45.00 
+                                      status:Threads :      3    10.33    11.00 
+                                    status:VmData kB :      3 9.94e+04 1.15e+05 
+                                     status:VmExe kB :      3   864.00   864.00 
+                                     status:VmHWM kB :      3 9.34e+04 1.37e+05 
+                                     status:VmLck kB :      3     0.00     0.00 
+                                     status:VmLib kB :      3 1.27e+04 1.27e+04 
+                                     status:VmPTE kB :      3   354.67   452.00 
+                                    status:VmPeak kB :      3 1.20e+08 1.80e+08 
+                                     status:VmPin kB :      3     0.00     0.00 
+                                     status:VmRSS kB :      3 9.34e+04 1.37e+05 
+                                    status:VmSize kB :      3 1.20e+08 1.80e+08 
+                                     status:VmStk kB :      3   136.00   136.00 
+                                    status:VmSwap kB :      3     0.00     0.00 
+                   status:nonvoluntary_ctxt_switches :      3    18.00    34.00 
+                      status:voluntary_ctxt_switches :      3    13.67    18.00 
+--------------------------------------------------------------------------------
+
+CPU Timers                                           : #calls|   mean |   total
+--------------------------------------------------------------------------------
+                                           APEX MAIN :      1     2.21     2.21 
+          int apex_preload_main(int, char**, char**) :      1     2.21     2.21 
+            Kokkos::parallel_for [Cuda, Dev:0] Bench :   1000     0.00     2.00 
+Kokkos::parallel_for [Cuda, Dev:0] Kokkos::View::in… :      1     0.00     0.00 
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+                                        Total timers : 1002
+```
+...giving us a runtime of 2.21 seconds!
 
 ## 1D, 2D Stencil (OpenMP)
 
