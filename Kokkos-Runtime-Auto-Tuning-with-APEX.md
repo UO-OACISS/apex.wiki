@@ -57,6 +57,8 @@ where APEX options are zero or more of:
     --apex:cuda-details           enable per-kernel statistics where available (default: off)
     --apex:monitor-gpu            enable GPU monitoring services (CUDA NVML, ROCm SMI)
 ```
+## Kokkos runtime arguments
+In order to enable Kokkos internal tuning for some examples, we will use the `--kokkos-tune-internals` runtime flag, but keep in mind that this is only needed to tune Kokkos internals - some examples will tune explicitly. The difference will hopefully become obvious as we go along.
 
 # Examples
 The examples in this section are from https://github.com/khuck/apex-kokkos-tuning.
