@@ -9,4 +9,17 @@ The CUDA (and possibly others) execution space has support for tuning internal K
 # Examples
 The examples in this section are from https://github.com/khuck/apex-kokkos-tuning.
 
+## 1D, 2D Stencil (OpenMP)
+
+## Deep Copy
+
+## Occupancy
+
+## Matrix Multiply 2D Tiling (OpenMP)
+
+## MDRange GEMM
+
+## Automatically Choosing a Policy and Tuning each Policy
+
+
 (more coming)
