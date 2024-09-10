@@ -214,6 +214,8 @@ Kokkos::parallel_for [Cuda, Dev:0] Kokkos::View::in… :      1     0.00     0.0
 ```
 ...so we had a runtime of 6.87 seconds. If we run again with tuning enabled:
 ```
+export APEX_KOKKOS_TUNING_WINDOW=2
+export APEX_KOKKOS_TUNING_POLICY=simulated_annealing
 apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence --apex:tasktree occupancy --kokkos-tune-internals
 ```
 we should get output like this (most of the superfluous noise removed):
@@ -321,6 +323,24 @@ Available CPU time on all ranks: 2.14919 seconds
 ...
 ```
 Obviously this is a contrived example, with a simple kernel. However, some applications (the ArborX DBScan algorithm, for example) have found that occupancy values less than the maximum do provide a 10-20% speedup on some CUDA architectures.
+
+For completeness, we can try the tuning with an exhaustive search strategy:
+```
+rm apex_converged_tuning.yaml
+export APEX_KOKKOS_TUNING_WINDOW=2
+export APEX_KOKKOS_TUNING_POLICY=exhaustive
+apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence --apex:tasktree occupancy --kokkos-tune-internals
+```
+which gives output similar to:
+```
+New best! 2.98381e+06 k: 1 kmax: 20, Bench: 5
+New best! 2.98066e+06 k: 2 kmax: 20, Bench: 10
+New best! 2.04213e+06 k: 3 kmax: 20, Bench: 15
+New best! 1.94301e+06 k: 4 kmax: 20, Bench: 20
+New best! 1.93743e+06 k: 5 kmax: 20, Bench: 25
+APEX: Tuning has converged for session 1.
+```
+...a slightly different convergence value of 25, but close in performance to the simulated annealing search convergence execution time of 1.91457e+06 nanoseconds, showing that with small kernels on noisy systems, tuning can be somewhat inexact although within statistical error bounds.
 
 ## 1D, 2D Stencil (OpenMP)
 
