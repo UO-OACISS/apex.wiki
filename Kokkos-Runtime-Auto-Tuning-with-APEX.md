@@ -87,10 +87,10 @@ There are other OpenMP environment variables that are requested by the Kokkos ru
 The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge.
 
 ## Occupancy
-This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy:
+This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy. To make a fair test, if tuning is enabled at runtime we use DesiredOccupancy policy, otherwise we use the default `RangePolicy`.
 ```
-Kokkos::RangePolicy<> p(0, left.extent(0));
-auto const p_occ = Kokkos::Experimental::prefer(p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO});
+Kokkos::RangePolicy<> p(0, left.extent(0)); // used for default, non-tuning case
+auto const p_occ = Kokkos::Experimental::prefer(p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO}); // used for tuning internal occupancy
 ```
 To run the example without tuning, we do:
 ```
@@ -320,7 +320,8 @@ Available CPU time on rank 0: 2.14919 seconds
 Available CPU time on all ranks: 2.14919 seconds
 ...
 ```
- 
+Obviously this is a contrived example, with a simple kernel. However, some applications (the ArborX DBScan algorithm, for example) have found that occupancy values less than the maximum do provide a 10-20% speedup on some CUDA architectures.
+
 ## 1D, 2D Stencil (OpenMP)
 
 ## Deep Copy
