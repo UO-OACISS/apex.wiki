@@ -371,6 +371,82 @@ Task tree also written to tasktree.txt.
 
 The second and third examples demonstrate how to set up an explicit tuning situation using the helper functions in the [tuning_playground.hpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/tuning_playground.hpp) header file. The first example, [1d_stencil.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/1d_stencil.cpp) will choose between three different execution spaces: Serial, OpenMP with dynamic schedule and OpenMP with static schedule. The example uses the same lambda for all three calls to the `Kokkos::parallel_for` loops. The `fastest_of()` function will take a label for the context, the count of lambda/function instances, and a variable number of Implementations (assumed to be the same number as the `count` parameter passed in). This example does _not_ require the `--kokkos-tune-internals` flag, because this is an explicitly tuned example - using the search strategy, APEX will evaluate all three Implementations and converge on the one that takes the least amount of time.
 
+Let's look at the [fastest_of](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L100-L129) helper function in the header. The important lines to point out are [making the input and output variable values](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L113-L114), [constructing the context](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L116-L117), [setting the input values](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L118), [requesting the next output value to test](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L119), and [ending the context](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L128). 
+
+### 1D Stencil
+Running the 1D example without tuning results in rotating between the three Implementations. With tuning, and with only 3 values to test, it should converge quickly. The output should include something like this (converging to the static OpenMP Implementation):
+
+```
+New best! 69790 k: 1 kmax: 3, choose_one: 0
+New best! 41681 k: 2 kmax: 3, choose_one: 1
+New best! 23844 k: 3 kmax: 3, choose_one: 2
+APEX: Tuning has converged for session 1.
+```
+
+### 2D Stencil
+The 2D stencil example is more interesting. The 2D case only choses between two different Implementations, Serial and OpenMP. It also uses an MDRange policy, because the View is 2 dimensional. If we run with a larger window and with exhaustive tuning, we'll see that the search quickly converges to the OpenMP Implementation:
+```
+[khuck@voltar apex-kokkos-tuning]$ rm apex_converged_tuning.yaml 
+[khuck@voltar apex-kokkos-tuning]$ APEX_KOKKOS_TUNING_POLICY=exhaustive
+[khuck@voltar apex-kokkos-tuning]$ APEX_KOKKOS_TUNING_WINDOW=10
+[khuck@voltar apex-kokkos-tuning]$ apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence 2d_stencil
+...
+New best! 27798 k: 1 kmax: 2, choose_one: 0
+New best! 13565 k: 2 kmax: 2, choose_one: 1
+APEX: Tuning has converged for session 1.
+...
+CPU Timers                                           : #calls|   mean |   total
+--------------------------------------------------------------------------------
+                                           APEX MAIN :      1     0.22     0.22 
+          int apex_preload_main(int, char**, char**) :      1     0.22     0.22 
+Kokkos::parallel_for [OpenMP] openmp 2D heat_transf… :    990     0.00     0.01 
+Kokkos::parallel_for [Serial] serial 2D heat_transf… :     10     0.00     0.00 
+Kokkos::parallel_for [OpenMP] Kokkos::View::initial… :      1     0.00     0.00 
+Kokkos::parallel_for [OpenMP] Kokkos::View::initial… :      1     0.00     0.00 
+Kokkos deep copy: Host left stencil -> Host right s… :      1     0.00     0.00 
+--------------------------------------------------------------------------------
+```
+We can see that the search converged after 20 iterations, then used the faster OpenMP Implementation for the remainder of the iterations.
+
+_However_, if we add the `--kokkos-tune-internals` flag, shrink the tuning window, and use the genetic search, APEX will not only choose between the two Implementations but it will also tune the tiling factors for the MDRange policy for each implementation. We should get output like this:
+```
+[khuck@voltar apex-kokkos-tuning]$ export APEX_KOKKOS_TUNING_WINDOW=1
+[khuck@voltar apex-kokkos-tuning]$ APEX_KOKKOS_TUNING_POLICY=genetic_search
+[khuck@voltar apex-kokkos-tuning]$ rm apex_converged_tuning.yaml 
+[khuck@voltar apex-kokkos-tuning]$ apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence 2d_stencil --kokkos-tune-internals
+...
+New best! 659620 k: 1 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.466200, serial 2D heat_transfer_tile_size_1: 0.932400
+New best! 790730 k: 1 kmax: 16, choose_one: 0
+New best! 304839 k: 1 kmax: 196, openmp 2D heat_transfer_tile_size_0: 0.466200, openmp 2D heat_transfer_tile_size_1: 0.932400
+New best! 339354 k: 2 kmax: 16, choose_one: 1
+New best! 173227 k: 2 kmax: 196, openmp 2D heat_transfer_tile_size_0: 0.066600, openmp 2D heat_transfer_tile_size_1: 0.666000
+New best! 190214 k: 3 kmax: 16, choose_one: 1
+New best! 105518 k: 9 kmax: 196, openmp 2D heat_transfer_tile_size_0: 0.333000, openmp 2D heat_transfer_tile_size_1: 0.865800
+New best! 119521 k: 17 kmax: 16, choose_one: 1
+New best! 654784 k: 15 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.799200, serial 2D heat_transfer_tile_size_1: 0.732600
+New best! 115930 k: 42 kmax: 16, choose_one: 1
+New best! 620102 k: 27 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.865800, serial 2D heat_transfer_tile_size_1: 0.666000
+New best! 616592 k: 32 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.333000, serial 2D heat_transfer_tile_size_1: 0.865800
+New best! 595983 k: 35 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.333000, serial 2D heat_transfer_tile_size_1: 0.666000
+New best! 594326 k: 39 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.333000, serial 2D heat_transfer_tile_size_1: 0.865800
+APEX: Tuning has converged for session 3.
+[0.333000,0.865800]
+New best! 115013 k: 181 kmax: 16, choose_one: 1
+New best! 112880 k: 182 kmax: 16, choose_one: 1
+New best! 112041 k: 185 kmax: 16, choose_one: 1
+New best! 111905 k: 192 kmax: 16, choose_one: 1
+New best! 594212 k: 101 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.333000, serial 2D heat_transfer_tile_size_1: 0.666000
+New best! 589661 k: 104 kmax: 196, serial 2D heat_transfer_tile_size_0: 0.466200, serial 2D heat_transfer_tile_size_1: 0.666000
+New best! 109093 k: 228 kmax: 16, choose_one: 1
+New best! 108569 k: 229 kmax: 16, choose_one: 1
+New best! 108458 k: 231 kmax: 16, choose_one: 1
+APEX: Tuning has converged for session 2.
+[0.466200,0.666000]
+APEX: Tuning has converged for session 1.
+[1]
+```
+What's happening? The search first converges on the best tiling factors for the OpenMP Implementation. Then the tiling factors for the Serial Implementation are found. Finally, once those two searches have concluded the choice of the OpenMP implementation is made, and the example uses OpenMP with tuned tiling factors for the remainder of the run. 
+
 ## Deep Copy
 
 ## Matrix Multiply 2D Tiling (OpenMP)
