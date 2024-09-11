@@ -369,6 +369,8 @@ Task tree also written to tasktree.txt.
 
 ## 1D, 2D Stencil (OpenMP)
 
+The second and third examples demonstrate how to set up an explicit tuning situation using the helper functions in the [tuning_playground.hpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/tuning_playground.hpp) header file. The first example, [1d_stencil.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/1d_stencil.cpp) will choose between three different execution spaces: Serial, OpenMP with dynamic schedule and OpenMP with static schedule. The example uses the same lambda for all three calls to the `Kokkos::parallel_for` loops. The `fastest_of()` function will take a label for the context, the count of lambda/function instances, and a variable number of Implementations (assumed to be the same number as the `count` parameter passed in). This example does _not_ require the `--kokkos-tune-internals` flag, because this is an explicitly tuned example - using the search strategy, APEX will evaluate all three Implementations and converge on the one that takes the least amount of time.
+
 ## Deep Copy
 
 ## Matrix Multiply 2D Tiling (OpenMP)
