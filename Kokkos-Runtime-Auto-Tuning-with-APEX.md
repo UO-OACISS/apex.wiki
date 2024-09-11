@@ -1,6 +1,19 @@
 # Overview
 Kokkos has an API that can be used to construct a tuning context around a computational kernel, declare input variables that define the context state, declare output variables to be tuned, and request output variables when the kernel is executed. APEX includes support to use this API to tune Kokkos kernels running in any execution space, and even switch between execution spaces (i.e. choose between serial or OpenMP depending on the problem size, etc.). For an overview of APEX usage with Kokkos, see [Using APEX with Kokkos](Using-APEX-with-Kokkos).
 
+In addition to the internal tuning support, _any arbitrary runtime parameter can be tuned_ with the Kokkos tuning API and the APEX search strategies. Some rudimentary examples are described in this article, but _theoretically_ using this interface we can (and plan to) reproduce the offline tuning result from _[Automatic performance tuning for Albany Land Ice](https://www.sciencedirect.com/science/article/pii/S0377042723001668)_ [2023: Carlson, Watkins and Tezaur] using this support. The variables tuned in that example include:
+* Smoother Type: {Multi-threaded (MT) Gauss-Seidel, Two-stage Gauss-Seidel, Chebyshev}
+* Number of sweeps: {1, 2} [MT Gauss-Seidel, Two-stage Gauss-Seidel]
+* Damping factor: [0.8, 1.2] [MT Gauss-Seidel]
+* Inner damping factor: [0.8, 1.2] [Two-stage Gauss-Seidel]
+* Chebyshev degree: {1, 2, 3, 4, 5, 6} [Chebyshev]
+* Eigenvalue ratio: [10.0, 50.0] [Chebyshev]
+* Maximum chebyshev iterations: {5, 6, ..., 100} [Chebyshev]
+
+...representing a search space of (2 * 2) + (2 * 2 * 2) + (6 * 2 * 96) = 4 + 8 + 1152 = 1164 parametric combinations. In that paper, the authors used offline tuning with [GPTune](https://github.com/gptune/GPTune) to find parametric settings that resulted in up to 1.5x speedup over manually tuned smoothers.
+
+After APEX has converged on a search result, the results are cached for future runs with the same problem configuration (Kokkos kernel labels, loop sizes, code locations). 
+
 # Build configuration settings
 The Kokkos execution spaces (*exceptions noted) have support for tuning internal Kokkos parameters for:
 * Range policy occupancy (*CUDA only)
@@ -9,7 +22,7 @@ The Kokkos execution spaces (*exceptions noted) have support for tuning internal
 
 To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable and use the `--kokkos-tune-internals` runtime flag for your executable.
 
-To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary._ These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`):
+To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary_ - These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`):
 ```
 git clone https://github.com/khuck/apex-kokkos-tuning.git
 cd apex-kokkos-tuning
@@ -88,16 +101,16 @@ There are other OpenMP environment variables that are requested by the Kokkos ru
 The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge.
 
 ## Occupancy
-This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy. To make a fair test, if tuning is enabled at runtime we use DesiredOccupancy policy, otherwise we use the default `RangePolicy`.
+This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy. This example will explore the occupancy (some fraction of `cudaDeviceProp.maxThreadsPerMultiProcessor`, although slightly more complicated than that) from 0.05 to 1.0 in step sizes of 0.05. To make a fair test, if tuning is enabled at runtime we use the `Kokkos::Experimental::DesiredOccupancy` policy, otherwise we use the default `RangePolicy`.
 
 [see lines 60-62 of occupancy.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/occupancy.cpp#L60-L62)
-```
+```C++
         Kokkos::RangePolicy<> p(0, left.extent(0));
         auto const p_occ = Kokkos::Experimental::prefer(
             p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO});
 ```
 
-To run the example without tuning, we do:
+To run the example without tuning, we do (`--apex:kokkos-fence` is optional, but by enabling it we measure the total time for the kernel and not just the time to _launch_ the kernel):
 ```
 apex_exec --apex:kokkos --apex:kokkos-fence occupancy
 ```
@@ -227,12 +240,6 @@ we should get output like this (most of the superfluous noise removed):
 ```
 [khuck@voltar apex-kokkos-tuning]$ apex_exec --apex:kokkos-tuning --apex:kokkos --apex:kokkos-fence --apex:tasktree occupancy --kokkos-tune-internals
 ...
-Cuda Runtime Configuration:
-macro  KOKKOS_ENABLE_CUDA      : defined
-macro  CUDA_VERSION          = 11070 = version 11.7
-Kokkos::Cuda[ 0 ] NVIDIA A100 80GB PCIe capability 8.0, Total Global Memory: 79.15 GiB, Shared Memory per Block: 48 KiB : Selected
-Kokkos::Cuda[ 1 ] Tesla V100-PCIE-16GB capability 7.0, Total Global Memory: 15.77 GiB, Shared Memory per Block: 48 KiB
-Kokkos::Cuda[ 2 ] Tesla P100-PCIE-16GB capability 6.0, Total Global Memory: 15.89 GiB, Shared Memory per Block: 48 KiB
 Tuning!
 New best! 1.9649e+06 k: 1 kmax: 400 temp: 0.0025, Bench: 40
 New best! 1.95618e+06 k: 2 kmax: 400 temp: 0.005, Bench: 40
@@ -365,7 +372,7 @@ Task tree also written to tasktree.txt.
 
 ## 1D, 2D Stencil (OpenMP)
 
-The second and third examples demonstrate how to set up an explicit tuning situation using the helper functions in the [tuning_playground.hpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/tuning_playground.hpp) header file. The first example, [1d_stencil.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/1d_stencil.cpp) will choose between three different execution spaces: Serial, OpenMP with dynamic schedule and OpenMP with static schedule. The example uses the same lambda for all three calls to the `Kokkos::parallel_for` loops. The `fastest_of()` function will take a label for the context, the count of lambda/function instances, and a variable number of Implementations (assumed to be the same number as the `count` parameter passed in). This example does _not_ require the `--kokkos-tune-internals` flag, because this is an explicitly tuned example - using the search strategy, APEX will evaluate all three Implementations and converge on the one that takes the least amount of time.
+The second and third examples demonstrate how to set up an explicit tuning situation using the helper functions in the [tuning_playground.hpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/tuning_playground.hpp) header file. The first example, [1d_stencil.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/1d_stencil.cpp) will choose between three different execution spaces: Serial, OpenMP with dynamic schedule, and OpenMP with static schedule. The example uses the same lambda for all three calls to the `Kokkos::parallel_for` loops. The `fastest_of()` function will take a label for the context, the count of lambda/function instances, and a variable number of Implementations (assumed to be the same number as the `count` parameter passed in). This example does _not_ require the `--kokkos-tune-internals` flag, because this is an explicitly tuned example - using the search strategy, APEX will evaluate all three Implementations and converge on the one that takes the least amount of time.
 
 Let's look at the [fastest_of](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L100-L129) helper function in the header. The important lines to point out are [making the input and output variable values](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L113-L114), [constructing the context](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L116-L117), [setting the input values](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L118), [requesting the next output value to test](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L119), and [ending the context](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/tuning_playground.hpp#L128). 
 
