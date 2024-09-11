@@ -2,7 +2,12 @@
 Kokkos has an API that can be used to construct a tuning context around a computational kernel, declare input variables that define the context state, declare output variables to be tuned, and request output variables when the kernel is executed. APEX includes support to use this API to tune Kokkos kernels running in any execution space, and even switch between execution spaces (i.e. choose between serial or OpenMP depending on the problem size, etc.).
 
 # Build configuration settings
-The CUDA (and possibly others) execution space has support for tuning internal Kokkos parameters for MDRange and Team policies. To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable.
+The CUDA (and possibly others) execution space has support for tuning internal Kokkos parameters for:
+* Range policy occupancy
+* MDRange policy tiling factors (translates to block x,y,z dimensions) and occupancy
+* Team policies team size and vector length (chunk size?)
+
+To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable and use the `--kokkos-tune-internals` runtime flag for your executable.
 
 To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary. These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`_):
 ```
@@ -65,9 +70,9 @@ Other environment variables are helpful or even necessary when performing the ru
 
 | Variable  | Values | Description |
 | ------------- | ------------- | ------------- |
-| `APEX_KOKKOS_VERBOSE` | 0,1 | enable verbose output - useful for debugging purposes
-| `APEX_KOKKOS_COUNTERS` | 0,1 | enable collection of counters during tuning
-| `APEX_KOKKOS_TUNING_WINDOW` | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative) |
+| `APEX_KOKKOS_VERBOSE` | 0,1 | enable verbose output - useful for debugging purposes, default is 0
+| `APEX_KOKKOS_COUNTERS` | 0,1 | enable collection of counters during tuning, can also be enabled with `--apex:kokkos-counters` runtime flag to `apex_exec`, default is 0
+| `APEX_KOKKOS_TUNING_WINDOW` | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative), default is 5 |
 | `APEX_KOKKOS_TUNING_POLICY` | `simulated_annealing`, `genetic_search`, `exhaustive`, `random` | search strategy option, `simulated_annealing` is default
 
 ### Note about search strategies
@@ -88,10 +93,14 @@ The examples in this section are from https://github.com/khuck/apex-kokkos-tunin
 
 ## Occupancy
 This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy. To make a fair test, if tuning is enabled at runtime we use DesiredOccupancy policy, otherwise we use the default `RangePolicy`.
+
+[see lines 60-62 of occupancy.cpp](https://github.com/khuck/apex-kokkos-tuning/blob/39b9c95b6974a447624fcd5631a2136353b3691f/tests/occupancy.cpp#L60-L62)
 ```
-Kokkos::RangePolicy<> p(0, left.extent(0)); // used for default, non-tuning case
-auto const p_occ = Kokkos::Experimental::prefer(p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO}); // used for tuning internal occupancy
+        Kokkos::RangePolicy<> p(0, left.extent(0));
+        auto const p_occ = Kokkos::Experimental::prefer(
+            p, Kokkos::Experimental::DesiredOccupancy{Kokkos::AUTO});
 ```
+
 To run the example without tuning, we do:
 ```
 apex_exec --apex:kokkos --apex:kokkos-fence occupancy
@@ -343,6 +352,20 @@ APEX: Tuning has converged for session 1.
 ...a slightly different convergence value of 25, but close in performance to the simulated annealing search convergence execution time of 1.91457e+06 nanoseconds, showing that with small kernels on noisy systems, tuning can be somewhat inexact although within statistical error bounds. If we add the `--apex:gtrace` flag and collect a trace, we can load it into Perfetto and see what is happening in the search:
 ![images/occupancy-exhaustive-gtrace.jpg](images/occupancy-exhaustive-gtrace.jpg)
 Once the occupancy value increases to 85 (testing all values from 5 to 100), the execution time for the kernel jumps from 2ms to 6.5ms. In this case, any occupancy value between 20 and 80 would provide a better execution time than the default occupancy of 100.
+
+The `--apex:tasktree` option will generate an output CSV file called `apex_tasktree.csv`. That file can be post-processed with the `apex-treesummary.py` script, for example:
+
+```
+[khuck@voltar apex-kokkos-tuning]$ apex-treesummary.py --ascii
+building common tree...
+1-> 2.146 - 100.000% [1] {min=2.146 (2), max=2.146 (2), median=2.146, mean=2.146, threads=1} APEX MAIN
+1 |-> 2.146 - 99.993% [1] {min=2.146 (2), max=2.146 (2), median=2.146, mean=2.146, threads=1} int apex_preload_main(int, char**, char**)
+1 | |-> 1.934 - 90.099% [1000] {min=1.934 (1), max=1.934 (1), median=1.934, mean=0.002, threads=1} Kokkos::parallel_for [Cuda, Dev:0] Bench
+1 | |-> 0.000 - 0.006% [1] {min=0.000 (0), max=0.000 (0), median=0.000, mean=0.000, threads=1} Kokkos::parallel_for [Cuda, Dev:0] Kokkos::View::initialization [process_this] via memset
+5 total graph nodes
+
+Task tree also written to tasktree.txt.
+```
 
 ## 1D, 2D Stencil (OpenMP)
 
