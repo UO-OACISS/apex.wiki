@@ -353,7 +353,9 @@ New best! 1.93743e+06 k: 5 kmax: 20, Bench: 25
 APEX: Tuning has converged for session 1.
 ```
 ...a slightly different convergence value of 25, but close in performance to the simulated annealing search convergence execution time of 1.91457e+06 nanoseconds, showing that with small kernels on noisy systems, tuning can be somewhat inexact although within statistical error bounds. If we add the `--apex:gtrace` flag and collect a trace, we can load it into Perfetto and see what is happening in the search:
+
 ![images/occupancy-exhaustive-gtrace.jpg](images/occupancy-exhaustive-gtrace.jpg)
+
 Once the occupancy value increases to 85 (testing all values from 5 to 100), the execution time for the kernel jumps from 2ms to 6.5ms. In this case, any occupancy value between 20 and 80 would provide a better execution time than the default occupancy of 100.
 
 The `--apex:tasktree` option will generate an output CSV file called `apex_tasktree.csv`. That file can be post-processed with the `apex-treesummary.py` script, for example:
@@ -451,7 +453,9 @@ APEX: Tuning has converged for session 1.
 What's happening? The search first converges on the best tiling factors for the OpenMP Implementation. Then the tiling factors for the Serial Implementation are found. Finally, once those two searches have concluded the choice of the OpenMP implementation is made, and the example uses OpenMP with tuned tiling factors for the remainder of the run. 
 
 ## Automatically Choosing a Policy and Tuning each Policy
-The ["I don't know, just matrix multiply" example](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/idk_jmm.cpp) is similar to the 2D stencil example, but rather than search for the best between two execution space implementations, it searches between two different policies for the default execution space (CUDA in this configuration) - either the MDRange or Team policy. Each policy is also tuned internally when the `--kokkos-tune-internals` flag is used, so the final converged search result should be the MDRange policy tuned with tuned tiling factors. To see what the tiling factors are with the cached converged tuning results, use the `--apex:cuda --apex:cuda-details --apex:cuda-counters` flags (see the Deep Copy example, next).
+The ["I don't know, just matrix multiply" example](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/idk_jmm.cpp) is similar to the 2D stencil example, but rather than search for the best between two execution space implementations, it searches between two different policies for the default execution space (CUDA in this configuration) - either the MDRange or Team policy. Each policy is also tuned internally when the `--kokkos-tune-internals` flag is used, so the final converged search result should be the MDRange policy tuned with tuned tiling factors. To see what the tiling factors are with the cached converged tuning results, use the `--apex:cuda --apex:cuda-details --apex:cuda-counters` flags (see the Deep Copy example, next). Here's what a trace of this example looks like:
+
+![images/idk_jmm-genetic-gtrace.jpg](images/idk_jmm-genetic-gtrace.jpg)
 
 ## Deep Copy
 The [deep copy](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_2.cpp) examples exclusively use internal tuning. Kokkos implements deep copy operations as a `Kokkos::parallel_for` loop with an `Kokkos::MDRange` policy. Which means those copies can be tuned as well! There are 5 deep copy examples, from 2D through 6D `Kokkos::View` objects. For example, tuning the 2D example will result in tiling factors of `[0.399600,0.799200]`. But what does that mean? Those values translate to CUDA block X,Y dimensions. We can capture those with additional APEX flags, `--apex:cuda --apex:cuda-details --apex:cuda-counters`. In the APEX output, we can see that APEX explored different block X,Y values (the Z values stay constant at 1):
