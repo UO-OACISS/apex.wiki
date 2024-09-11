@@ -50,17 +50,13 @@ where APEX options are zero or more of:
     --apex:csv                    enable csv text output
     --apex:tasktree               enable tasktree output
                                   (python3 with Pandas required for post-processing)
-    --apex:gtrace                 enable Google Trace Events output (deprecated)
-    --apex:scatter                enable scatterplot output
-                                  (python required for post-processing)
+    --apex:gtrace                 enable Google Trace Events output
     --apex:kokkos                 enable Kokkos support
     --apex:kokkos-tuning          enable Kokkos runtime autotuning support
     --apex:kokkos-fence           enable Kokkos fences for async kernels
     --apex:cuda                   enable CUDA/CUPTI measurement (default: off)
     --apex:cuda-counters          enable CUDA/CUPTI counter support (default: off)
-    --apex:cuda-driver            enable CUDA driver API callbacks (default: off)
     --apex:cuda-details           enable per-kernel statistics where available (default: off)
-    --apex:monitor-gpu            enable GPU monitoring services (CUDA NVML, ROCm SMI)
 ```
 ## Kokkos runtime arguments
 In order to enable Kokkos internal tuning for some examples, we will use the `--kokkos-tune-internals` runtime flag, but keep in mind that this is only needed to tune Kokkos internals - some examples will tune explicitly. The difference will hopefully become obvious as we go along.
