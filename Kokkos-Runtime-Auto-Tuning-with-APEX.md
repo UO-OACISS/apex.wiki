@@ -457,6 +457,8 @@ The ["I don't know, just matrix multiply" example](https://github.com/khuck/apex
 
 ![images/idk_jmm-genetic-gtrace.jpg](images/idk_jmm-genetic-gtrace.jpg)
 
+While it is a little difficult to see what is happening, the pinned metrics in the top half of the trace show the Team block.X, MDRange block.X, Team block.Y, MDRange block.Y, MDRange time, Team time, Team size, and Team vector length values. Below that, a timeline shows the kernel executions on the device, including some very bad choices in the middle third of the runtime. Once the search converges, the kernel runtimes are relatively short. 
+
 ## Deep Copy
 The [deep copy](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_2.cpp) examples exclusively use internal tuning. Kokkos implements deep copy operations as a `Kokkos::parallel_for` loop with an `Kokkos::MDRange` policy. Which means those copies can be tuned as well! There are 5 deep copy examples, from 2D through 6D `Kokkos::View` objects. For example, tuning the 2D example will result in tiling factors of `[0.399600,0.799200]`. But what does that mean? Those values translate to CUDA block X,Y dimensions. We can capture those with additional APEX flags, `--apex:cuda --apex:cuda-details --apex:cuda-counters`. In the APEX output, we can see that APEX explored different block X,Y values (the Z values stay constant at 1):
 
