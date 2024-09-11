@@ -478,4 +478,4 @@ To see the evolution of the counters, add the `--apex:gtrace` flag and visualize
 | APEX_KOKKOS_TUNING_WINDOW | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative) |
 | APEX_KOKKOS_TUNING_POLICY | simulated_annealing, genetic_search, exhaustive, random | search strategy option, simulated_annealing is default
 
-For a _long_, in-depth overview of APEX runtime auto tuning of Kokkos kernels, please see 
+For a _long_, in-depth overview of APEX runtime auto tuning of Kokkos kernels, please see [Kokkos Runtime Auto Tuning with APEX](Kokkos-Runtime-Auto-Tuning-with-APEX).
