@@ -448,6 +448,42 @@ APEX: Tuning has converged for session 1.
 What's happening? The search first converges on the best tiling factors for the OpenMP Implementation. Then the tiling factors for the Serial Implementation are found. Finally, once those two searches have concluded the choice of the OpenMP implementation is made, and the example uses OpenMP with tuned tiling factors for the remainder of the run. 
 
 ## Deep Copy
+The deep copy examples exclusively use internal tuning. Kokkos implements deep copy operations as a `Kokkos::parallel_for` loop with an `Kokkos::MDRange` policy. Which means those copies can be tuned as well! There are 5 deep copy examples, from 2D through 6D `Kokkos::View`
+ objects. For example, tuning the 2D example will result in tiling factors of `[0.399600,0.799200]`. But what does that mean? Those values translate to CUDA block X,Y dimensions. We can capture those with additional APEX flags, `--apex:cuda --apex:cuda-details --apex:cuda-counters`. In the APEX output, we can see that APEX explored different block X,Y values (the Z values stay constant at 1):
+
+```
+Counter                                              :  #samp |   mean  |  max
+--------------------------------------------------------------------------------
+GPU: blockX: void Kokkos::Impl::cuda_parallel_launc… :   2000    12.13   512.00 
+GPU: blockY: void Kokkos::Impl::cuda_parallel_launc… :   2000    31.42   128.00 
+GPU: blockZ: void Kokkos::Impl::cuda_parallel_launc… :   2000     1.00     1.00 
+```
+...resulting in different grid values:
+```
+GPU: gridX: void Kokkos::Impl::cuda_parallel_launch… :   2000    13.74   100.00 
+GPU: gridY: void Kokkos::Impl::cuda_parallel_launch… :   2000     6.14   100.00 
+GPU: gridZ: void Kokkos::Impl::cuda_parallel_launch… :   2000     1.00     1.00 
+```
+
+If we re-run with the cached values, we will see what those converged values were:
+```
+GPU: blockX: void Kokkos::Impl::cuda_parallel_launc… :   2000     8.00     8.00 
+GPU: blockY: void Kokkos::Impl::cuda_parallel_launc… :   2000    32.00    32.00 
+GPU: blockZ: void Kokkos::Impl::cuda_parallel_launc… :   2000     1.00     1.00 
+GPU: gridX: void Kokkos::Impl::cuda_parallel_launch… :   2000    13.00    13.00 
+GPU: gridY: void Kokkos::Impl::cuda_parallel_launch… :   2000     4.00     4.00 
+GPU: gridZ: void Kokkos::Impl::cuda_parallel_launch… :   2000     1.00     1.00 
+```
+If we re-run _without_ the `--kokkos-tune-internals` flag, we see what the default heuristic values would have been:
+```
+GPU: blockX: void Kokkos::Impl::cuda_parallel_launc… :   2000     2.00     2.00 
+GPU: blockY: void Kokkos::Impl::cuda_parallel_launc… :   2000    16.00    16.00 
+GPU: blockZ: void Kokkos::Impl::cuda_parallel_launc… :   2000     1.00     1.00 
+GPU: gridX: void Kokkos::Impl::cuda_parallel_launch… :   2000    50.00    50.00 
+GPU: gridY: void Kokkos::Impl::cuda_parallel_launch… :   2000     7.00     7.00 
+GPU: gridZ: void Kokkos::Impl::cuda_parallel_launch… :   2000     1.00     1.00 
+```
+The 3D, 4D, 5D and 6D examples show similar results, but also include tuning for the Z dimensions.
 
 ## Matrix Multiply 2D Tiling (OpenMP)
 
