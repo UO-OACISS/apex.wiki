@@ -9,7 +9,7 @@ The CUDA (and possibly others) execution space has support for tuning internal K
 
 To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable and use the `--kokkos-tune-internals` runtime flag for your executable.
 
-To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary. These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`_):
+To build and run the examples in this article, do the following (_your compilers and Kokkos architectures/options may vary._ These examples were built and run on a 32 core `Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz` with 2 HW threads per core, and three NVIDIA GPUs, including a `Tesla P100-PCIE-16GB`, `Tesla V100-PCIE-16GB`, and an `A100 80GB PCIe`):
 ```
 git clone https://github.com/khuck/apex-kokkos-tuning.git
 cd apex-kokkos-tuning
@@ -31,7 +31,7 @@ cmake --build build --parallel 16
 cmake --build build --parallel --target install
 ```
 
-The only APEX-specific CMake variable are the `-DAPEX_WITH_CUDA=TRUE` and `-DCUDAToolkit_ROOT=${CUDA}` options, where `${CUDA}` is assumed to be the path to a CUDA installation.
+The only APEX-specific CMake variables are the `-DAPEX_WITH_CUDA=TRUE` and `-DCUDAToolkit_ROOT=${CUDA}` options, where `${CUDA}` is assumed to be the path to a CUDA installation.
 
 # Runtime settings
 There are dozens of APEX runtime options, however there are only a few needed to enable Kokkos support and the runtime auto tuning. For convenience, we will set the `$PATH` environment variable to include the installation bin directory and the directory with the test examples:
