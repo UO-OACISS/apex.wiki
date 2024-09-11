@@ -447,9 +447,11 @@ APEX: Tuning has converged for session 1.
 ```
 What's happening? The search first converges on the best tiling factors for the OpenMP Implementation. Then the tiling factors for the Serial Implementation are found. Finally, once those two searches have concluded the choice of the OpenMP implementation is made, and the example uses OpenMP with tuned tiling factors for the remainder of the run. 
 
+## Automatically Choosing a Policy and Tuning each Policy
+The ["I don't know, just matrix multiply" example](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/idk_jmm.cpp) is similar to the 2D stencil example, but rather than search for the best between two Implementations, it searches between two different policies - either the MDRange or Team policy. Each policy is also tuned internally when the `--kokkos-tune-internals` flag is used, so the final converged search result should be the MDRange policy tuned with tuned tiling factors. To see what the tiling factors are with the cached converged tuning results, use the `--apex:cuda --apex:cuda-details --apex:cuda-counters` flags (see the Deep Copy example, next).
+
 ## Deep Copy
-The deep copy examples exclusively use internal tuning. Kokkos implements deep copy operations as a `Kokkos::parallel_for` loop with an `Kokkos::MDRange` policy. Which means those copies can be tuned as well! There are 5 deep copy examples, from 2D through 6D `Kokkos::View`
- objects. For example, tuning the 2D example will result in tiling factors of `[0.399600,0.799200]`. But what does that mean? Those values translate to CUDA block X,Y dimensions. We can capture those with additional APEX flags, `--apex:cuda --apex:cuda-details --apex:cuda-counters`. In the APEX output, we can see that APEX explored different block X,Y values (the Z values stay constant at 1):
+The [deep copy](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_2.cpp) examples exclusively use internal tuning. Kokkos implements deep copy operations as a `Kokkos::parallel_for` loop with an `Kokkos::MDRange` policy. Which means those copies can be tuned as well! There are 5 deep copy examples, from 2D through 6D `Kokkos::View` objects. For example, tuning the 2D example will result in tiling factors of `[0.399600,0.799200]`. But what does that mean? Those values translate to CUDA block X,Y dimensions. We can capture those with additional APEX flags, `--apex:cuda --apex:cuda-details --apex:cuda-counters`. In the APEX output, we can see that APEX explored different block X,Y values (the Z values stay constant at 1):
 
 ```
 Counter                                              :  #samp |   mean  |  max
@@ -483,13 +485,11 @@ GPU: gridX: void Kokkos::Impl::cuda_parallel_launch… :   2000    50.00    50.0
 GPU: gridY: void Kokkos::Impl::cuda_parallel_launch… :   2000     7.00     7.00 
 GPU: gridZ: void Kokkos::Impl::cuda_parallel_launch… :   2000     1.00     1.00 
 ```
-The 3D, 4D, 5D and 6D examples show similar results, but also include tuning for the Z dimensions.
-
-## Matrix Multiply 2D Tiling (OpenMP)
+The [3D](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_3.cpp), [4D](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_4.cpp), [5D](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_5.cpp) and [6D](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/deep_copy_6.cpp) examples show similar results, but also include tuning for the Z dimensions. For MDRange policies greater than 3 dimensions, the tiling factors are combined to generate the block X,Y,Z values. 
 
 ## MDRange GEMM
 
-## Automatically Choosing a Policy and Tuning each Policy
+The [MDRange GEMM example](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/mdrange_gemm.cpp) is similar to the deep copy examples, but using a user-provided matrix-multiply kernel and not an internal data copy kernel. In this case, two square 2D Views are multiplied together and the result is assigned to the output View.
 
-
-(more coming)
+## Matrix Multiply 2D Tiling (OpenMP)
+The [Matrix Multiply 2D Tiling example](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/mm2d_tiling.cpp) uses exclusively explicit tuning of tiling factors, thread count and scheduler for an OpenMP MDRange policy. This example doesn't use the helper functions from the [tuning_playground.hpp](https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/tuning_playground.hpp) header file, but explicitly defines the input variables, output variables, and context boundaries.
