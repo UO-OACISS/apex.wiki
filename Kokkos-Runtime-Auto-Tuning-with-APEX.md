@@ -2,10 +2,10 @@
 Kokkos has an API that can be used to construct a tuning context around a computational kernel, declare input variables that define the context state, declare output variables to be tuned, and request output variables when the kernel is executed. APEX includes support to use this API to tune Kokkos kernels running in any execution space, and even switch between execution spaces (i.e. choose between serial or OpenMP depending on the problem size, etc.). For an overview of APEX usage with Kokkos, see [Using APEX with Kokkos](Using-APEX-with-Kokkos).
 
 # Build configuration settings
-The CUDA (and possibly others) execution space has support for tuning internal Kokkos parameters for:
-* Range policy occupancy
-* MDRange policy tiling factors (translates to block x,y,z dimensions) and occupancy
-* Team policies team size and vector length (chunk size?)
+The Kokkos execution spaces (*exceptions noted) have support for tuning internal Kokkos parameters for:
+* Range policy occupancy (*CUDA only)
+* MDRange policy tiling factors (translates to block x,y,z dimensions) and occupancy (*CUDA only for occupancy)
+* Team policies team size and vector length
 
 To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable and use the `--kokkos-tune-internals` runtime flag for your executable.
 
