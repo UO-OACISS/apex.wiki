@@ -5,7 +5,7 @@ Kokkos has an API that can be used to construct a tuning context around a comput
 The Kokkos execution spaces (*exceptions noted) have support for tuning internal Kokkos parameters for:
 * Range policy occupancy (*CUDA only)
 * MDRange policy tiling factors (translates to block x,y,z dimensions) and occupancy (*CUDA only for occupancy)
-* Team policies team size and vector length
+* Team policy team size and vector length
 
 To enable the internal tuning support, configure Kokkos with the `-DKokkos_ENABLE_TUNING=ON` CMake variable and use the `--kokkos-tune-internals` runtime flag for your executable.
 
