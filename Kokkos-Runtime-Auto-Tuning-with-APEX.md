@@ -80,7 +80,6 @@ Other environment variables are helpful or even necessary when performing the ru
 | Variable  | Values | Description |
 | ------------- | ------------- | ------------- |
 | `APEX_KOKKOS_VERBOSE` | 0,1 | enable verbose output - useful for debugging purposes, default is 0
-| `APEX_KOKKOS_COUNTERS` | 0,1 | enable collection of counters during tuning, can also be enabled with `--apex:kokkos-counters` runtime flag to `apex_exec`, default is 0
 | `APEX_KOKKOS_TUNING_WINDOW` | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative), default is 5 |
 | `APEX_KOKKOS_TUNING_POLICY` | `simulated_annealing`, `genetic_search`, `exhaustive`, `random` | search strategy option, `simulated_annealing` is default
 
