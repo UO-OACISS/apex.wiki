@@ -463,13 +463,13 @@ Similar to CUDA support, just add the `-DAPEX_WITH_HIP=TRUE` flag when configuri
 If the OpenMP runtime provides OMPT support, you can enable support with `-DAPEX_WITH_OMPT=TRUE`.  The CMake configuration should detect whether the runtime and compiler provide the necessary support.  If not, and the compiler is GCC or LLVM-based (Intel, Clang - but not Apple clang), you can potentially have APEX build a runtime drop-in replacement LLVM OpenMP runtime with the support with the `-DAPEX_BUILD_OMPT=TRUE` flag.  Please note that OpenMP target offload will not be supported in this mode.
 
 ## Runtime Auto Tuning Support
-As of December, 2023, the CUDA backend is the only one supported by *internal* Kokkos Auto tuning. All back ends are supported by explicit/manual auto tuning. To enable auto tuning support in Kokkos, the `-DKokkos_ENABLE_TUNING=ON` flag should be used to build Kokkos. To enable tuning with APEX at runtime, run with:
+As of September 2024 the CUDA execution space is the only one supported by *internal* Kokkos Auto tuning for occupancy. All other execution spaces should support internal tuning for MDRange (tiling factors) and Team (team size, vector length) policies.  All back ends are supported by explicit/manual auto tuning. Range policy tuning for all execution spaces is in development. To enable auto tuning support in Kokkos, the `-DKokkos_ENABLE_TUNING=ON` flag should be used to build Kokkos. To enable tuning with APEX at runtime, run with:
 
 ```
 apex_exec --apex:kokkos --apex:kokkos_tuning <kokkos-application> --kokkos-tune-internals
 ```
 
-To see the evolution of the counters, add the `--apex:scatter` and post-process with the `counter_scatterplot.py` script. Some of the environment variables that control behavior are:
+To see the evolution of the counters, add the `--apex:gtrace` flag and visualize the trace_events.0.json.gz file with the [Perfetto trace visualizer](https://ui.perfetto.dev). Some of the environment variables that control APEX tuning behavior are:
 
 | Variable  | Values | Description |
 | ------------- | ------------- | ------------- |
@@ -477,3 +477,5 @@ To see the evolution of the counters, add the `--apex:scatter` and post-process 
 | APEX_KOKKOS_COUNTERS | 0,1 | enable collection of counters during tuning
 | APEX_KOKKOS_TUNING_WINDOW | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative) |
 | APEX_KOKKOS_TUNING_POLICY | simulated_annealing, genetic_search, exhaustive, random | search strategy option, simulated_annealing is default
+
+For a _long_, in-depth overview of APEX runtime auto tuning of Kokkos kernels, please see 
