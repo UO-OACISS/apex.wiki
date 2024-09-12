@@ -10,7 +10,7 @@ In addition to the internal tuning support, _any arbitrary runtime parameter can
 * Eigenvalue ratio: [10.0, 50.0] [Chebyshev]
 * Maximum chebyshev iterations: {5, 6, ..., 100} [Chebyshev]
 
-...representing a search space of (2 * ?) + (2 * ? * ?) + (6 * 2 * 96) = 4 + 8 + 1152 = 1164 parametric combinations as a lower bound, and since two of the parameters are continuous, the potential upper bound of the range is infinite. In that paper, the authors used offline tuning with [GPTune](https://github.com/gptune/GPTune) to find parametric settings that resulted in up to 1.5x speedup over manually tuned smoothers for some corner cases, and a 1.2x speedup on average.
+In that paper, the authors used offline tuning with [GPTune](https://github.com/gptune/GPTune) to find parametric settings that resulted in up to 1.5x speedup over manually tuned smoothers for some corner cases, and a 1.2x speedup on average.
 
 After APEX has converged on a search result, the results are cached for future runs with the same problem configuration (Kokkos kernel labels, loop sizes, code locations). 
 
