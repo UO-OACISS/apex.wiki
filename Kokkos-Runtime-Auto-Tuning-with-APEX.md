@@ -91,10 +91,19 @@ Other environment variables are helpful or even necessary when performing the ru
 | ------------- | ------------- | ------------- |
 | `APEX_KOKKOS_VERBOSE` | 0,1 | enable verbose output - useful for debugging purposes, default is 0
 | `APEX_KOKKOS_TUNING_WINDOW` | non-zero positive integer | how many times to evaluate each configuration (minimum time is chosen as representative), default is 5 |
-| `APEX_KOKKOS_TUNING_POLICY` | `simulated_annealing`, `genetic_search`, `exhaustive`, `random` | search strategy option, `simulated_annealing` is default
+| `APEX_KOKKOS_TUNING_POLICY` | `simulated_annealing`, `genetic_search`, `exhaustive`, `random`, `nelder_mead`, `automatic` | search strategy option, `automatic` is the default. 
 
 ### Note about search strategies
-For Kokkos runtime auto tuning, `simulated_annealing` seems to provide a good compromise between faster convergence and avoiding a local minima. `genetic_search` can be faster to converge when dealing with many different output variables to tune (i.e. 6D View Deep Copy).
+For Kokkos runtime auto tuning, `simulated_annealing` seems to provide a good compromise between faster convergence and avoiding a local minima. `genetic_search` can be faster to converge when dealing with many different output variables to tune (i.e. 6D View Deep Copy). `nelder_mead` is the best search strategy to use for continuous variables. The `automatic` setting will use a heuristic to choose an appropriate search strategy based on variable types. The basic logic for automatic is:
+ - if there is one variable, and it is a set of categoricals, use
+ exhaustive.
+ - if there is one variable and it is an integer range, use simulated
+ annealing.
+ - if there is one variable and it is a double, use nelder mead.
+ - if there are more than one variable, and any of them are categorical
+ sets, then use genetic search
+ - if any of them are integer ranges, use simulated annealing
+ - if all double ranges, use nelder mead.
 
 There are other OpenMP environment variables that are requested by the Kokkos runtime:
 
