@@ -105,6 +105,7 @@ For Kokkos runtime auto tuning, `simulated_annealing` seems to provide a good co
  - if any of them are integer ranges, use simulated annealing
  - if all double ranges, use nelder mead.
 
+## OpenMP settings
 There are other OpenMP environment variables that are requested by the Kokkos runtime:
 
 | Variable  | Values | Description |
@@ -116,7 +117,7 @@ There are other OpenMP environment variables that are requested by the Kokkos ru
 
 
 # Examples
-The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge.
+The examples in this section are from https://github.com/khuck/apex-kokkos-tuning. In all of the examples, we are executing the kernels at least `Impl::max_iterations` times (set to 1000) to allow the longer search strategies (like exhaustive) to converge. Keep in mind that some examples will not converge when tuned exhaustively - for example, the `deep_copy_6.cpp` example has to search 11^6 == 1,771,561 tiling factor combinations to converge an exhaustive search.
 
 ## Occupancy
 This example demonstrates how the _internal_ tuning can be used to set the desired occupancy for a kernel. Refer to the example https://github.com/khuck/apex-kokkos-tuning/blob/main/tests/occupancy.cpp for the following code. In this example, we are constructing a standard Kokkos::RangePolicy, then creating a new Policy with traits, requesting an auto tuned occupancy. This example will explore the occupancy (some fraction of `cudaDeviceProp.maxThreadsPerMultiProcessor`, although slightly more complicated than that) from 0.05 to 1.0 in step sizes of 0.05. To make a fair test, if tuning is enabled at runtime we use the `Kokkos::Experimental::DesiredOccupancy` policy, otherwise we use the default `RangePolicy`.
