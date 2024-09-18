@@ -81,6 +81,9 @@ where APEX options are zero or more of:
     --apex:cuda-counters          enable CUDA/CUPTI counter support (default: off)
     --apex:cuda-details           enable per-kernel statistics where available (default: off)
 ```
+### Note about APEX options
+The `--apex:kokkos-fence` option will control whether Kokkos returns from an asynchronous kernel launch immediately (default behavior) or will wait until the asynchronous execution has finished to return (typical behavior when profiling is enabled). Without this option, APEX only measures how long it takes to launch a kernel. With this option enabled, the measurement includes the time spent executing the kernel. When enabling APEX support for measuring the specific execution space (OpenMP target offload, OpenACC, CUDA, HIP, SYCL) this extra measurement can be superfluous, and in default situations, Kokkos will not fence after a kernel launch.
+
 ## Kokkos runtime arguments
 In order to enable Kokkos internal tuning for some examples, we will use the `--kokkos-tune-internals` runtime flag, but keep in mind that this is only needed to tune Kokkos internals - some examples will tune explicitly. The difference will hopefully become obvious as we go along.
 
