@@ -77,6 +77,7 @@ where APEX options are zero or more of:
     --apex:kokkos                 enable Kokkos support
     --apex:kokkos-tuning          enable Kokkos runtime autotuning support
     --apex:kokkos-fence           enable Kokkos fences for async kernels
+    --apex:kokkos-counters        enable Kokkos counters for allocations, deep copies, and marker events
     --apex:cuda                   enable CUDA/CUPTI measurement (default: off)
     --apex:cuda-counters          enable CUDA/CUPTI counter support (default: off)
     --apex:cuda-details           enable per-kernel statistics where available (default: off)
