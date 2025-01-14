@@ -103,11 +103,11 @@ For Kokkos runtime auto tuning, `simulated_annealing` seems to provide a good co
  exhaustive.
  - if there is one variable and it is an integer range, use simulated
  annealing.
- - if there is one variable and it is a double, use nelder mead.
+ - if there is one variable and it is a continuous range, use nelder mead.
  - if there are more than one variable, and any of them are categorical
  sets, then use genetic search
  - if any of them are integer ranges, use simulated annealing
- - if all double ranges, use nelder mead.
+ - if all variables are continuous ranges, use nelder mead.
 
 ## OpenMP settings
 There are other OpenMP environment variables that are requested by the Kokkos runtime:
