@@ -6,7 +6,10 @@ APEX will write TAU profiles if the `--apex:tau` option is passed to `apex_exec`
 
 ## Integrating with TAU at runtime
 
-APEX will pass timing events to TAU if the two libraries are loaded at the same time. 
+APEX will pass timing events to TAU if the two libraries are loaded at the same time. To enable this feature, you would execute with `tau_exec` and enable the TAU listener in APEX with the `APEX_TAU` environment variable:
+```
+APEX_TAU=1 tau_exec -T serial -loadlib=./install/lib/libapex.so ./build/src/unit_tests/C++/apex_start_cpp
+```
 
 # Integration with ZeroSum
 
